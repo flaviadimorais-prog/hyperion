@@ -677,7 +677,7 @@ function heroCard(){
   if(run)return `<div class="hero">${HERO_ART}<span class="kind" style="color:var(--run)">${ic('run')} Em andamento</span><h2>${esc(run.name)}</h2><button class="btn-pri btn-big" style="margin-top:16px" data-a="resumeRun">CONTINUAR CORRIDA</button></div>`;
   if(!activeRoutines().length){const an=anDone();return `<div class="hero">${HERO_ART}<span class="kind">${ic('spark')} ${an?'Próximo passo':'Primeiro passo'}</span><h2>${an?'Receba seu treino':'Conte sobre você'}</h2><p class="mut" style="max-width:78%">${an?'Envie o documento ao treinador e cole aqui a ficha que ele devolver.':'Saúde, rotina e objetivos em cerca de 10 minutos. Seu treino é montado a partir disso.'}</p>
     <button class="btn-pri btn-big" style="margin-top:16px" data-a="${an?'coach':'anOpen'}">${an?'DOCUMENTO PARA O TREINADOR':'FAZER ANAMNESE'}</button>
-    <div class="grid2" style="margin-top:10px"><button data-a="goImport">Importar ficha</button><button data-a="newRoutine">Criar do zero</button></div></div>`}
+    <div class="grid2" style="margin-top:10px"><button data-a="goImport">Importar ficha</button><button data-a="newRoutine">Criar do zero</button></div><button class="btn-ghost" style="width:100%;margin-top:10px" data-a="goCode">Tenho um código de programa</button></div>`}
   const doneHtml=done.length?`<p style="margin-top:10px">${ic('check','style="color:var(--pri);vertical-align:-5px"')} Feito: ${done.map(s=>esc(s.name||'Atividade')).join(', ')}</p>`:'';
   if(k==='rest'||!v)return `<div class="hero">${HERO_ART}<span class="kind" style="color:var(--rec)">${label}</span><h2>${k==='rest'?'Descanso':'Livre'}</h2><p class="mut" style="max-width:70%">${k==='rest'?'Recuperação também é treino. Descanso planejado não quebra sua sequência.':'Nada planejado para este dia.'}</p>${doneHtml}
     <div class="grid2" style="margin-top:16px"><button class="btn-ghost" data-a="swap" data-d="${d}">Planejar treino</button><button class="btn-ghost" data-a="startSheet">Atividade livre</button></div></div>`;
@@ -698,6 +698,11 @@ function anCard(){if(!activeRoutines().length||anDone()||P().anDismiss)return ''
 /* Programas pessoais (ex.: Projeto 12 semanas) não são oferecidos a contas novas:
    só aparecem para quem já tem um ciclo instalado (a dona do programa). */
 const ownsCycles=()=>!!P().cycleId;
+/* Programas pessoais são liberados por código (só o hash fica no código público). */
+const PROGRAM_CODES={'c9a06502545307271a8e0cccad9317b7c04890824e46fe2800ac01e827af8abb':'p12'};
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const codeCard=()=>`<div class="card"><h2>Tem um código de programa?</h2><p class="mut" style="margin-top:4px">Programas preparados para você são liberados com um código pessoal.</p>
+  <div class="row" style="margin-top:12px;gap:10px"><input id="prog-code" class="sp" autocapitalize="characters" autocorrect="off" autocomplete="off" placeholder="HYP-XXXX-XXXX" style="margin:0"><button class="btn-pri" data-a="progCode">Liberar</button></div></div>`;
 function cycleCard(){
   const p=P();
   if(!ownsCycles()||p.cycleId===NEWC.id||(p.cyclesDismissed||[]).includes(NEWC.id))return '';
@@ -780,7 +785,7 @@ function vTreinos(){
     const names=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
     body=(()=>{const cy=curCycle(),w=progWeek(),an=anDone();if(!cy)return `<div class="card"><span class="eyebrow">Seu programa</span><h2 style="margin-top:4px">Ainda sem programa</h2><p class="mut" style="margin-top:6px">Seu treino é montado para você. ${an?'Gere o documento para o treinador e importe a ficha que ele devolver.':'Comece pela anamnese: ela reúne o que o treinador precisa saber.'}</p>
         <div class="grid2" style="margin-top:14px">${an?'<button class="btn-pri" data-a="coach">Documento p/ treinador</button>':'<button class="btn-pri" data-a="anOpen">Fazer anamnese</button>'}<button data-a="goImport">Importar ficha</button></div>
-        <p class="small mut" style="margin-top:12px">Também dá para montar suas rotinas à mão em Treinos → Rotinas e escolher o dia de cada uma abaixo.</p></div>`;
+        <p class="small mut" style="margin-top:12px">Também dá para montar suas rotinas à mão em Treinos → Rotinas e escolher o dia de cada uma abaixo.</p></div>`+codeCard();
       return `<div class="card"><span class="eyebrow">${w>=1&&w<=cy.weeks?'Semana '+w+' de '+cy.weeks:w<1?'Começa em '+esc(fDate(p.programStart,{day:'numeric',month:'short'})):'Programa concluído'}</span><h2 style="margin-top:4px">${esc(cy.name)}</h2>
       ${cy.weeks>4?`<div class="prog" style="margin-top:12px"><i style="width:${Math.max(0,Math.min(1,w/cy.weeks))*100}%"></i></div>`:''}
       <h3 style="margin-top:16px">Como evoluir</h3>
@@ -1376,6 +1381,9 @@ const A={
   swap:b=>sheetSwap(b.dataset.d),
   swapSet:b=>{const p=P(),o={...(p.overrides||{})};if(b.dataset.v==='__reset')delete o[b.dataset.d];else o[b.dataset.d]=b.dataset.v;put('meta',{...p,overrides:o});closeSheet();render()},
   cycleView:()=>sheetCycle(),
+  goCode:()=>{ui.tab='treinos';ui.tsub='programa';ui.view=null;render();scrollTo(0,0);setTimeout(()=>$('#prog-code')?.focus(),50)},
+  progCode:async()=>{const c=($('#prog-code').value||'').trim().toUpperCase().replace(/\s+/g,'');if(!c){toast('Digite o código');return}
+    const id=PROGRAM_CODES[await sha256(c)];if(id&&CYCLES[id]){sheetCycle()}else toast('Código não reconhecido. Confira e tente de novo.')},
   cycleDismiss:()=>{const p=P();put('meta',{...p,cyclesDismissed:[...(p.cyclesDismissed||[]),NEWC.id]});render()},
   cycleInstall:()=>{
     const C=NEWC,start=monday($('#cy-start').value||today()),p=P(),ids={},base=Date.now(),mkGoals=$('#cy-goals')?.checked;
