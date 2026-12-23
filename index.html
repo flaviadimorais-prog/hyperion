@@ -230,6 +230,7 @@ pre{white-space:pre-wrap}
 .hero h2{max-width:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:380px){.hero h2{font-size:32px}.tile .num{font-size:22px}.runstats .num{font-size:22px}}
+button:active,[role=button]:active,.chip:active{transform:scale(.96);filter:brightness(.9)}button,[role=button]{transition:transform .08s,filter .08s}
 .icopt{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--tx2);font-size:12px;font-weight:600;min-height:0}.icopt img,.icopt .plus{width:60px;height:60px;border-radius:14px;border:2px solid transparent;object-fit:cover}.icopt .plus{display:grid;place-items:center;background:var(--s2);font-size:28px;color:var(--tx)}.icopt.on img,.icopt.on .plus{border-color:var(--pri)}.icopt.on{color:var(--tx)}
 </style>
 </head>
@@ -270,7 +271,7 @@ const mmss=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=
 const pace=secPerKm=>secPerKm&&isFinite(secPerKm)?mmss(secPerKm):'—';
 const parseT=t=>{t=String(t||'').trim();if(!t)return 0;const p=t.split(':').map(Number);if(p.some(isNaN))return 0;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('treino.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('treino.'+k,JSON.stringify(v))}catch{}}};
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
 const vib=p=>{try{navigator.vibrate?.(p)}catch{}};
 let actx=null;
 const audio=()=>{try{actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume?.()}catch{}};
@@ -564,7 +565,7 @@ const RUNS=[{name:'Corrida leve',kind:'run',steps:[{t:'Caminhada',min:5},{t:'Cor
 
 /* ================= ui state ================= */
 const TABS=['hoje','treinos','evolucao','perfil'];
-(()=>{const m=location.hash.match(/^#sb=(.+)$/);if(m){try{const c=JSON.parse(atob(decodeURIComponent(m[1])));if(c.url&&c.key){localStorage.setItem('treino.sb',JSON.stringify({url:c.url,key:c.key}))}}catch{}history.replaceState(null,'',location.pathname)}})();
+(()=>{const m=location.hash.match(/^#sb=(.+)$/)||location.search.match(/[?&]sb=([^&]+)/);if(m){try{const c=JSON.parse(atob(decodeURIComponent(m[1])));if(c.url&&c.key){localStorage.setItem('treino.sb',JSON.stringify({url:c.url,key:c.key}));localStorage.setItem('treino.joined','1')}}catch{}history.replaceState(null,'',location.pathname)}})();
 let ui={tab:TABS.includes(location.hash.slice(1))?location.hash.slice(1):'hoje',sel:today(),tsub:'rotinas',edit:null,imp:null,evo:'30',evoEx:null,ob:null,obStep:0,chat:[],busy:false,proposals:{},exTool:null,view:null};
 let active=LS.get('active',null);   // musculação em andamento
 let run=LS.get('run',null);         // corrida em andamento
@@ -603,7 +604,7 @@ function vSetup(){const c=CFG()||{};return `<div class="wrap" style="padding-top
   <button class="btn-pri btn-big" style="margin-top:18px" data-a="setupSave">Conectar</button>
   <button class="btn-ghost" style="width:100%;margin-top:10px" data-a="useLocal">Usar só neste aparelho por enquanto</button></div>`}
 function vLogin(){return `<div class="wrap" style="padding-top:40px">${LOGO}<h1 style="margin-top:18px">Entrar</h1>
-  <p class="mut" style="margin-top:8px">Sua conta guarda todo o histórico e sincroniza entre aparelhos.</p>
+  <p class="mut" style="margin-top:8px">Sua conta guarda todo o histórico e sincroniza entre aparelhos.</p>${localStorage.getItem('treino.joined')?'<div class="tip" style="margin-top:12px">✓ App configurado. Agora entre com seu e-mail e senha, ou toque em Criar conta se for a primeira vez.</div>':''}
   <label for="lg-mail">E-mail</label><input id="lg-mail" type="email" autocomplete="email" autocapitalize="off" value="${esc(LS.get('acct',null)?.email||'')}">
   <label for="lg-pw">Senha</label><input id="lg-pw" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres">
   <p class="small" id="lg-msg" style="margin-top:10px;min-height:18px"></p>
@@ -1497,9 +1498,13 @@ const A={
   login:async()=>authGo(false),signup:async()=>authGo(true),
   syncNow:()=>{sync();toast('Sincronizando…')},
   logout:async()=>{if(pending.length&&!confirm('Há '+pending.length+' alterações ainda não enviadas. Sair mesmo assim? Elas continuam neste aparelho.'))return;try{await sb?.auth.signOut()}catch{}session=null;LS.set('acct',null);ui.gate='login';render()},
-  invite:async()=>{const c=CFG();const link=location.origin+location.pathname+'#sb='+encodeURIComponent(btoa(JSON.stringify({url:c.url,key:c.key})));
-    if(navigator.share){try{await navigator.share({title:'Hyperion',text:'Instale o Hyperion: abra o link, crie sua conta e adicione à tela de início.',url:link});return}catch(e){if(e.name==='AbortError')return}}
-    try{await navigator.clipboard.writeText(link);toast('Link copiado. Cole no WhatsApp ou no e-mail.')}catch{openSheet(`<h2>Link de convite</h2><textarea readonly style="min-height:120px;font-size:12px">${esc(link)}</textarea>`)}},
+  invite:async()=>{const c=CFG();const link=location.origin+location.pathname+'?sb='+encodeURIComponent(btoa(JSON.stringify({url:c.url,key:c.key})));let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch{}
+    openSheet(`<div style="text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:var(--pri);color:var(--priInk);display:grid;place-items:center;margin:4px auto 10px;font-size:28px;font-weight:800">✓</div><h2>${ok?'Link copiado':'Link de convite pronto'}</h2><p class="mut" style="margin-top:6px">${ok?'Agora cole no WhatsApp ou no e-mail e envie para você ou seus pais.':'Toque e segure no link abaixo para copiar.'}</p></div>
+      <textarea readonly id="inv-link" style="min-height:96px;font-size:12px;margin-top:14px" onclick="this.select()">${esc(link)}</textarea>
+      <p class="small mut" style="margin-top:8px">O link é longo de propósito: ele leva a configuração do app. Quem abrir vai direto para a tela Entrar / Criar conta.</p>
+      <div class="grid2" style="margin-top:12px">${navigator.share?'<button class="btn-pri" data-a="invShare">Enviar por…</button>':'<button class="btn-pri" data-a="invCopy">Copiar de novo</button>'}<button class="btn-ghost" data-a="closeSheet">Pronto</button></div>`)},
+  invCopy:async()=>{try{await navigator.clipboard.writeText($('#inv-link').value);toast('✓ Copiado de novo')}catch{$('#inv-link').select()}},
+  invShare:async()=>{try{await navigator.share({title:'Hyperion',text:'Instale o Hyperion: abra o link, crie sua conta e adicione à tela de início. '+$('#inv-link').value});toast('✓ Enviado')}catch{}},
   setIcon:b=>{LS.set('icon',b.dataset.v);applyIcon(b.dataset.v);render();toast('Ícone escolhido. Agora adicione de novo à tela de início.')},
   openAI:()=>{ui.view='ai';render();scrollTo(0,0)},closeAI:()=>{ui.view=null;render()},
   ask:()=>{const v=$('#aiq').value;ask(v)},askQ:b=>ask(b.dataset.q),
