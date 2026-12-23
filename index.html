@@ -308,7 +308,7 @@ function put(kind,obj){obj.updated=Date.now();const a=S[kind],i=a.findIndex(x=>x
 function del(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);LS.set(kind,S[kind]);push(kind,id,'del')}
 
 /* ---- Supabase ---- */
-const EMBED={url:'https://fwdrfhitfbcwtuczcvsr.supabase.co',key:""};
+const EMBED={url:'https://fwdrfhitfbcwtuczcvsr.supabase.co',key:"sb_publishable_m5MJiEx00NQwe-CbS9y--g_qB6FQFx3"};
 const CFG=()=>LS.get('sb',null)||(EMBED.key?EMBED:null);
 const EMBEDDED=()=>!!EMBED.key;
 /* Cada celular guarda os dados de UMA conta. Se outra pessoa entrar, o aparelho é limpo antes. */
