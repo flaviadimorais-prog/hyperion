@@ -313,6 +313,33 @@ nav.tabs .go .ic{width:26px;height:26px}
 .hero .acts button{white-space:nowrap}
 @media(max-width:400px){.sync em{display:none}.sync{padding:8px}.top .wm{font-size:14px;letter-spacing:.18em}}
 @media(max-width:350px){.hero .acts button{font-size:14px;padding:0 10px}.cki .go3{font-size:14px}.hero h2{font-size:30px}.hero .st3 b{font-size:19px}.hero .st3>div{font-size:13px}.ring{width:70px;height:70px}.day{min-height:68px}.day b{font-size:17px}.hello h1{font-size:27px}}
+
+/* ===== v3 — Treinos ===== */
+input[type=checkbox],input[type=radio]{accent-color:#C4FF39}
+.rc{padding:0;overflow:hidden}
+.rc .rch{display:flex;gap:14px;align-items:flex-start;padding:18px 18px 12px;cursor:pointer}
+.eb2{font:650 12px/1 var(--ff);letter-spacing:.12em;text-transform:uppercase;color:var(--priText)}.eb2.run{color:var(--run)}
+.rc h2{font-size:22px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.rc .rsub{color:#c9ccd3;font-size:14px;margin-top:4px}
+.rc .rmeta{color:var(--mut);font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+.rc .go2{width:52px;height:52px;min-height:52px;border-radius:16px;margin-top:2px}
+.rcmore{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;background:none;border-top:1px solid var(--line);border-radius:0;min-height:44px;color:var(--mut);font-size:13px;font-weight:600}
+.rc.open .rcx{padding:0 18px;border-top:1px solid var(--line)}
+.rcf{display:flex;justify-content:space-between;padding:4px 18px 8px;border-top:1px solid var(--line)}
+.phnow{margin-top:16px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--pri) 9%,var(--s2));border:1px solid color-mix(in srgb,var(--pri) 30%,transparent)}
+.phnow span{font:650 12px var(--ff);letter-spacing:.1em;text-transform:uppercase;color:var(--priText)}.phnow p{margin-top:6px;font-size:15px}
+.dx{margin-top:10px;border-top:1px solid var(--line)}
+.dx summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:600;font-size:15px}
+.dx summary .ic{width:18px;height:18px;color:var(--mut);transition:transform .2s}.dx[open] summary .ic{transform:rotate(180deg)}
+.phrow{padding:10px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}.phrow b{color:var(--ink);font-weight:600;display:block}.phrow p{margin-top:2px}.phrow.on b{color:var(--priText)}
+.pgdates{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.pgdates input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+.pgdates input[type=date]::-webkit-date-and-time-value{text-align:left}
+.pgdays{margin-top:12px;display:grid;gap:8px}
+.pgd{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px}
+.pgd label{margin:0;font-weight:600;color:var(--ink)}
+.fmt{margin-top:12px}.fmt summary{min-height:44px;display:flex;align-items:center;color:var(--priText);font-weight:600;font-size:14px}
+.fmt pre{background:var(--s2);border-radius:12px;padding:12px;font-size:13px;line-height:1.5;margin:4px 0 8px;font-family:ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
 .icopt{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--tx2);font-size:12px;font-weight:600;min-height:0}.icopt img,.icopt .plus{width:60px;height:60px;border-radius:14px;border:2px solid transparent;object-fit:cover}.icopt .plus{display:grid;place-items:center;background:var(--s2);font-size:28px;color:var(--tx)}.icopt.on img,.icopt.on .plus{border-color:var(--pri)}.icopt.on{color:var(--tx)}
 </style>
 </head>
@@ -827,13 +854,16 @@ function checkTips(c){
 /* ================= TREINOS ================= */
 function routineCard(r){
   r=curR(r);
-  const run=isRun(r),items=run?r.steps:r.ex,g=run?[]:groups(r).slice(0,4),days=daysOf(r);
-  return `<div class="card rc" data-a="viewR" data-id="${r.id}" role="button" tabindex="0" aria-label="Ver ${esc(r.name)}">
-    <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="sp"><span class="eyebrow ${run?'run':''}">${run?'Corrida':'Musculação'}${days.length?' · '+days.join(', '):''}</span><h2 style="font-size:22px;margin-top:3px">${esc(r.name)}</h2>${r.desc?`<p class="mut small">${esc(r.desc)}</p>`:''}</div>
-      <button class="btn-pri go2" data-a="startR" data-id="${r.id}" aria-label="Iniciar ${esc(r.name)}">${ic('play')}</button></div>
-    ${g.length?`<div class="tags">${g.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`:''}
-    <div class="exl" style="margin-top:10px">${items.slice(0,4).map((x,i)=>exRow(x,i,run)).join('')}</div>
-    <div class="row" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)"><span class="mut small sp">${estMin(r)} min · ${run?items.length+' etapas':items.length+' exercícios · '+totalSets(r)+' séries'}</span><span class="lnk">${items.length>4?'+'+(items.length-4)+' · ':''}Ver treino ›</span></div></div>`;
+  const run=isRun(r),items=run?r.steps:r.ex,days=daysOf(r),open=(ui.ropen||{})[r.id];
+  const sub=r.desc||(!run?groups(r).slice(0,4).join(', '):'');
+  return `<div class="card rc ${open?'open':''}">
+    <div class="rch" data-a="rToggle" data-id="${r.id}" role="button" tabindex="0" aria-expanded="${!!open}" aria-label="${esc(r.name)}: ${open?'recolher':'ver exercícios'}">
+      <div class="sp"><span class="eb2 ${run?'run':''}">${run?'Corrida':'Musculação'}${days.length?' · '+days.join(', '):''}</span><h2>${esc(r.name)}</h2>${sub?`<p class="rsub">${esc(sub)}</p>`:''}
+        <p class="rmeta">${estMin(r)} min · ${run?items.length+' etapas':items.length+' exercícios · '+totalSets(r)+' séries'}</p></div>
+      <button class="btn-pri go2" data-a="startR" data-id="${r.id}" aria-label="Iniciar ${esc(r.name)}">${ic('play','style="fill:currentColor"')}</button></div>
+    ${open?`<div class="exl rcx">${items.map((x,i)=>exRow(x,i,run)).join('')}</div><div class="rcf"><button class="lnk" data-a="viewR" data-id="${r.id}">Ver detalhes ›</button><button class="lnk" data-a="editR" data-id="${r.id}">Editar</button></div>`
+      :`<button class="rcmore" data-a="rToggle" data-id="${r.id}" aria-hidden="true" tabindex="-1">${run?'Ver etapas':'Ver exercícios'} ${ic('down','style="width:16px;height:16px"')}</button>`}
+  </div>`;
 }
 function vDetail(){
   const r=curR(rById(ui.detail));if(!r){ui.detail=null;return vTreinos()}
@@ -857,7 +887,7 @@ function vDetail(){
 }
 function vTreinos(){
   if(ui.edit)return vEditor();
-  if(ui.imp)return vImport();
+  if(ui.imp&&ui.tsub!=='importar')return vImport();
   if(ui.detail)return vDetail();
   const seg=[['rotinas','Rotinas'],['programa','Programa'],['importar','Importar']].map(([k,l])=>`<button aria-pressed="${ui.tsub===k}" data-a="tsub" data-k="${k}">${l}</button>`).join('');
   let body='';
@@ -865,7 +895,7 @@ function vTreinos(){
     const rs=activeRoutines(),arch=S.routines.filter(r=>r.archived);
     body=!rs.length?`<div class="card empty"><h2>Nenhuma rotina</h2><p class="mut">Use o programa sugerido, importe um texto ou crie a sua.</p><div class="grid2" style="margin-top:14px"><button class="btn-pri" data-a="tplProgram">Programa sugerido</button><button data-a="newRoutine">Criar rotina</button></div></div>`
     :rs.map(routineCard).join('')
-      +`<div class="grid2" style="margin-top:14px"><button class="btn-pri" data-a="newRoutine">+ Musculação</button><button data-a="newRun">+ Corrida por etapas</button></div>`
+      +`<div class="grid2" style="margin-top:14px"><button class="btn-pri" data-a="newRoutine">+ Musculação</button><button data-a="newRun">+ Corrida</button></div>`
       +(arch.length?`<details class="card"><summary class="row"><b class="sp">Arquivadas (${arch.length})</b>${ic('down')}</summary>${arch.map(r=>`<div class="row" style="margin-top:10px"><span class="sp">${esc(r.name)}</span><button data-a="unarchR" data-id="${r.id}">Restaurar</button></div>`).join('')}<p class="mut small" style="margin-top:10px">Rotinas arquivadas continuam no histórico de cada treino feito.</p></details>`:'');
   }else if(ui.tsub==='programa'){
     const p=P(),wk=p.week||{},opts=v=>[['','—'],['rest','Descanso'],['run','Corrida livre'],['cardio','Cardio'],...activeRoutines().map(r=>['r:'+r.id,r.name])].map(([k,l])=>`<option value="${esc(k)}" ${k===(v??'')?'selected':''}>${esc(l)}</option>`).join('');
@@ -875,17 +905,19 @@ function vTreinos(){
         <p class="small mut" style="margin-top:12px">Também dá para montar suas rotinas à mão em Treinos → Rotinas e escolher o dia de cada uma abaixo.</p></div>`+codeCard();
       return `<div class="card"><span class="eyebrow">${w>=1&&w<=cy.weeks?'Semana '+w+' de '+cy.weeks:w<1?'Começa em '+esc(fDate(p.programStart,{day:'numeric',month:'short'})):'Programa concluído'}</span><h2 style="margin-top:4px">${esc(cy.name)}</h2>
       ${cy.weeks>4?`<div class="prog" style="margin-top:12px"><i style="width:${Math.max(0,Math.min(1,w/cy.weeks))*100}%"></i></div>`:''}
-      <h3 style="margin-top:16px">Como evoluir</h3>
-      ${(cy.phases?cy.phases.map(([a,b],i)=>[w>=a&&w<=b,`Semanas ${a===b?a:a+'–'+b} · ${cy.phaseTips[i]}`]):cy.tips.map((t,i)=>[w===i+1,t])).map(([on,t])=>`<div class="tip ${on?'':'w'}" style="${on?'':'border-color:var(--line);opacity:.75'}">${esc(t)}</div>`).join('')}
-      <h3 style="margin-top:18px">Lembretes</h3>${cy.guide.map(t=>`<p class="small" style="margin-top:8px">${esc(t)}</p>`).join('')}
-      ${cy.id!==NEWC.id?`<button class="btn-pri" style="margin-top:14px;width:100%" data-a="cycleView">Instalar ${esc(NEWC.name)}</button>`:''}</div>`})()+`<div class="card"><h2>Programa semanal</h2><p class="mut">O que entra em cada dia. Trocar o programa nunca apaga treinos já feitos — cada sessão guarda uma cópia do que foi executado.</p>
+      ${(()=>{const ph=(cy.phases?cy.phases.map(([a,b],i)=>[w>=a&&w<=b,`Semanas ${a===b?a:a+'–'+b}`,cy.phaseTips[i]]):cy.tips.map((t,i)=>[w===i+1,'Semana '+(i+1),t]));const cur=ph.find(x=>x[0])||ph[0];
+        return `<div class="phnow"><span>${w<1?'Primeira fase':'Fase atual'} · ${esc(cur[1])}</span><p>${esc(cur[2])}</p></div>
+        <details class="dx"><summary>Todas as fases (${ph.length}) ${ic('down')}</summary>${ph.map(([on,l,t])=>`<div class="phrow ${on?'on':''}"><b>${esc(l)}</b><p>${esc(t)}</p></div>`).join('')}</details>
+        <details class="dx"><summary>Lembretes (${cy.guide.length}) ${ic('down')}</summary>${cy.guide.map(t=>`<p class="phrow"><span>${esc(t)}</span></p>`).join('')}</details>`})()}
+      ${cy.id!==NEWC.id?`<button class="btn-pri" style="margin-top:14px;width:100%" data-a="cycleView">Instalar ${esc(NEWC.name)}</button>`:''}</div>`})()+`<div class="card"><h2>Programa semanal</h2><p class="mut" style="margin-top:4px">O que entra em cada dia. Mudar aqui não apaga treinos já feitos.</p>
       <label for="pg-name">Nome do ciclo</label><input id="pg-name" value="${esc(p.programName||'')}" placeholder="Ex.: Ciclo dezembro">
-      <div class="grid2"><div><label for="pg-start">Início</label><input type="date" id="pg-start" value="${esc(p.programStart||monday(today()))}"></div><div><label for="pg-weeks">Semanas</label><select id="pg-weeks">${[4,6,8,12].map(n=>`<option ${+p.programWeeks===n?'selected':''}>${n}</option>`).join('')}</select></div></div>
-      ${[1,2,3,4,5,6,0].map(i=>`<label for="pg-${i}">${names[i]}</label><select id="pg-${i}">${opts(wk[i])}</select>`).join('')}
+      <div class="pgdates"><div><label for="pg-start">Início</label><input type="date" id="pg-start" value="${esc(p.programStart||monday(today()))}"></div><div><label for="pg-weeks">Semanas</label><select id="pg-weeks">${[4,6,8,12].map(n=>`<option ${+p.programWeeks===n?'selected':''}>${n}</option>`).join('')}</select></div></div>
+      <div class="pgdays">${[1,2,3,4,5,6,0].map(i=>`<div class="pgd"><label for="pg-${i}">${names[i].slice(0,3)}</label><select id="pg-${i}">${opts(wk[i])}</select></div>`).join('')}</div>
       <button class="btn-pri btn-big" style="margin-top:18px" data-a="savePlan">Salvar programa</button></div>
       ${(p.pastPrograms||[]).length?`<div class="card"><h3>Ciclos anteriores</h3>${p.pastPrograms.slice().reverse().map(x=>`<p class="mut small" style="margin-top:8px">${esc(x.name||'Ciclo')} · ${x.start?fDate(x.start):''} → ${x.end?fDate(x.end):''}</p>`).join('')}</div>`:''}`;
   }else{
-    body=`<div class="card"><h2>Importar treino em texto</h2><p class="mut">Cole a ficha que montamos em uma conversa (ChatGPT, Claude, planilha). O Hyperion reconhece dias, exercícios, séries×reps, descanso, RIR, carga e etapas de corrida, e mostra uma prévia antes de salvar.</p>
+    if(!ui.imp)ui.imp={text:'',parsed:null};
+    body=importBody();if(0)body=`<div class="card"><h2>Importar treino em texto</h2><p class="mut">Cole a ficha que montamos em uma conversa (ChatGPT, Claude, planilha). O Hyperion reconhece dias, exercícios, séries×reps, descanso, RIR, carga e etapas de corrida, e mostra uma prévia antes de salvar.</p>
       <button class="btn-pri btn-big" style="margin-top:14px" data-a="goImport">Colar texto</button></div>`;
   }
   const n=activeRoutines().length,pn=P().programName;
@@ -953,12 +985,18 @@ function parsePlan(txt){
   return {routines:out.filter(r=>r.ex.length||r.steps.length),flags};
 }
 function titleCase(s){s=String(s).trim();return s.charAt(0).toUpperCase()+s.slice(1)}
-function vImport(){
-  const im=ui.imp;const pr=im.parsed;
-  return `<div class="wrap"><div class="row" style="margin-top:6px"><button class="btn-ghost" data-a="impCancel">Voltar</button></div>
-    <h1 style="margin:14px 0 6px">Importar treino</h1><p class="mut">Cole o texto. Exemplo: “SEGUNDA — UPPER A / 1. Puxada frontal — 3x8-10 — 90s — RIR 2”.</p>
-    <textarea id="imp-txt" data-imp="1" style="min-height:200px;margin-top:12px" placeholder="SEGUNDA — UPPER A&#10;1. Puxada frontal — 3x8-10 — 90s — RIR 2&#10;2. Remada baixa — 3x10-12 — 90s&#10;&#10;TERÇA — CORRIDA&#10;5 minutos de caminhada&#10;20 minutos de corrida leve">${esc(im.text)}</textarea>
-    <button class="btn-pri btn-big" style="margin-top:12px" data-a="impParse">Interpretar</button>
+function importBody(){const im=ui.imp;const pr=im.parsed;
+  return `<div class="card"><h2>Colar ficha</h2><p class="mut" style="margin-top:4px">Do ChatGPT, do Claude ou de uma planilha. Você confere a prévia antes de salvar.</p>
+    <textarea id="imp-txt" data-imp="1" style="min-height:180px;margin-top:14px" placeholder="SEGUNDA — UPPER A&#10;1. Puxada frontal — 3x8-10 — 90s — RIR 2&#10;2. Remada baixa — 3x10-12 — 90s&#10;&#10;TERÇA — CORRIDA&#10;5 minutos de caminhada&#10;20 minutos de corrida leve">${esc(im.text)}</textarea>
+    <button class="btn-pri btn-big" style="margin-top:12px" data-a="impParse">Interpretar texto</button>
+    <details class="fmt"><summary>Como escrever a ficha ›</summary><pre>SEGUNDA — UPPER A
+1. Puxada frontal — 3x8-10 — 90s — RIR 2
+2. Remada baixa — 3x10-12 — 90s
+3. Prancha — 3x40 segundos
+
+QUARTA — CORRIDA
+5 minutos de caminhada
+20 minutos de corrida leve</pre><p class="small mut">Dia em uma linha, um exercício por linha: nome — séries x reps — descanso — RIR.</p></details></div>
     ${pr?`<h2 style="margin-top:22px">Prévia</h2>${!pr.routines.length?'<p class="mut">Nada reconhecido. Confira o formato: “Exercício — 3x10 — 60s”.</p>':''}
       ${pr.routines.map((r,i)=>`<div class="card"><div class="row"><span class="badge" style="color:${r.kind==='run'?'var(--run)':'var(--priText)'}">${ic(r.kind==='run'?'run':'dumb')}</span><input data-impn="${i}" value="${esc(r.name)}" style="flex:1" aria-label="Nome da rotina"></div>
         ${r.day!=null?`<p class="mut small" style="margin-top:8px">Dia detectado: ${['domingo','segunda','terça','quarta','quinta','sexta','sábado'][r.day]}</p>`:''}
@@ -966,9 +1004,8 @@ function vImport(){
         ${S.routines.some(o=>!o.archived&&o.name.toLowerCase()===r.name.toLowerCase())?`<p class="flag small" style="margin-top:8px">Já existe uma rotina com esse nome — a antiga será arquivada (o histórico fica).</p>`:''}</div>`).join('')}
       ${pr.flags.length?`<div class="card"><h3 class="flag">Linhas não reconhecidas</h3>${pr.flags.map(f=>`<p class="small mut" style="margin-top:6px">${esc(f)}</p>`).join('')}<p class="small" style="margin-top:8px">Edite o texto acima e toque em Interpretar de novo, ou siga sem elas.</p></div>`:''}
       ${pr.routines.length?`<label style="display:flex;gap:10px;align-items:center;margin-top:16px;color:var(--ink)"><input type="checkbox" id="imp-week" style="width:22px;min-height:22px" ${pr.routines.some(r=>r.day!=null)?'checked':''}> Atualizar o programa semanal com os dias detectados</label>
-      <button class="btn-pri btn-big" style="margin-top:14px" data-a="impSave">Salvar ${pr.routines.length} rotina${pr.routines.length>1?'s':''}</button>`:''}`:''}
-  </div>`;
-}
+      <button class="btn-pri btn-big" style="margin-top:14px" data-a="impSave">Salvar ${pr.routines.length} rotina${pr.routines.length>1?'s':''}</button>`:''}`:''}`;}
+function vImport(){return `<div class="wrap"><div class="row" style="margin-top:6px"><button class="btn-ghost" data-a="impCancel">Voltar</button></div><div class="ph"><h1>Importar treino</h1></div>${importBody()}</div>`;}
 
 /* ================= WORKOUT (musculação ativa) ================= */
 function vWorkout(){
@@ -1493,7 +1530,8 @@ const A={
     RUNS.forEach((t,k)=>{const r=put('routines',{id:uid(),ts:Date.now()+10+k,name:t.name,kind:'run',steps:t.steps.map(s=>({...s}))});ids[t.name]=r.id});
     const p=P();put('meta',{...p,week:{1:'r:'+ids['Upper A'],2:'r:'+ids['Lower A'],3:'r:'+ids['Corrida leve'],4:'r:'+ids['Upper B'],5:'r:'+ids['Lower B'],6:'r:'+ids['Intervalado 6×(2+1)'],0:'rest'},programStart:monday(today()),programWeeks:4,programName:'Ciclo 1 — Upper/Lower + corrida'});
     toast('Programa criado — edite quando quiser');render()},
-  tsub:b=>{ui.tsub=b.dataset.k;render()},
+  rToggle:b=>{ui.ropen=ui.ropen||{};ui.ropen[b.dataset.id]=!ui.ropen[b.dataset.id];render()},
+  tsub:b=>{ui.tsub=b.dataset.k;if(ui.tsub==='importar'&&!ui.imp)ui.imp={text:'',parsed:null};render()},
   newRoutine:()=>{ui.tab='treinos';ui.edit={id:uid(),ts:Date.now(),name:'',ex:[{n:'',s:3,r:'10-12',rest:60,rir:'',note:''}]};closeSheet();render()},
   newRun:()=>{ui.tab='treinos';ui.edit={id:uid(),ts:Date.now(),name:'',kind:'run',steps:[{t:'Caminhada',min:5},{t:'Corrida leve',min:20},{t:'Caminhada',min:5}]};closeSheet();render()},
   editR:b=>{const r=rById(b.dataset.id);if(!r)return;closeSheet();ui.tab='treinos';ui.edit=structuredClone(r);render();scrollTo(0,0)},
@@ -1514,7 +1552,7 @@ const A={
     const changed=JSON.stringify(week)!==JSON.stringify(p.week||{});const past=[...(p.pastPrograms||[])];
     if(changed&&p.week&&Object.values(p.week).some(Boolean)&&p.programStart&&p.programStart<today())past.push({name:p.programName,start:p.programStart,end:addDays(today(),-1),week:p.week});
     put('meta',{...p,week,programName:$('#pg-name').value.trim(),programStart:$('#pg-start').value||monday(today()),programWeeks:+$('#pg-weeks').value,pastPrograms:past});toast('Programa salvo');render()},
-  goImport:()=>{ui.tab='treinos';ui.imp={text:'',parsed:null};closeSheet();render()},
+  goImport:()=>{ui.tab='treinos';ui.tsub='importar';ui.detail=null;ui.edit=null;ui.imp={text:'',parsed:null};closeSheet();render();scrollTo(0,0)},
   impCancel:()=>{ui.imp=null;render()},
   impParse:()=>{ui.imp.text=$('#imp-txt').value;ui.imp.parsed=parsePlan(ui.imp.text);render()},
   impSave:()=>{const pr=ui.imp.parsed,upd=$('#imp-week')?.checked,p=P(),week={...(p.week||{})};
