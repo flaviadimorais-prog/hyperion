@@ -355,6 +355,14 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area
 .ex{scroll-margin-top:calc(90px + env(safe-area-inset-top))}
 .exmore{width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;background:transparent;color:var(--mut);display:grid;place-items:center;flex:none;align-self:flex-start}
 .exst{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);background:var(--s2);border-radius:999px;padding:3px 9px;margin:6px 6px 0 0}.exst.w{color:#1a0f00;background:var(--warn)}
+
+/* ===== janela de baixo: arrastar para fechar ===== */
+.sheet{max-height:calc(100dvh - env(safe-area-inset-top) - 16px);padding-top:0;touch-action:pan-y}
+.sheet .shd{position:sticky;top:0;z-index:2;background:var(--s1);margin:0 -18px 6px;padding:10px 18px 4px;display:flex;justify-content:center;align-items:center;min-height:44px;cursor:grab}
+.sheet .shd .grab{margin:0;width:44px;height:5px}
+.sheet .shx{position:absolute;right:10px;top:6px;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:var(--s2);color:var(--mut);display:grid;place-items:center}
+.sheet .shx .ic{width:18px;height:18px}
+.sheet.drag{transition:none!important}
 .icopt{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--tx2);font-size:12px;font-weight:600;min-height:0}.icopt img,.icopt .plus{width:60px;height:60px;border-radius:14px;border:2px solid transparent;object-fit:cover}.icopt .plus{display:grid;place-items:center;background:var(--s2);font-size:28px;color:var(--tx)}.icopt.on img,.icopt.on .plus{border-color:var(--pri)}.icopt.on{color:var(--tx)}
 </style>
 </head>
@@ -1403,9 +1411,9 @@ async function ask(q){
 let sheetY=null;
 function lockBg(){if(sheetY!==null)return;sheetY=window.scrollY;const b=document.body.style;b.position='fixed';b.top=-sheetY+'px';b.left='0';b.right='0';b.width='100%'}
 function unlockBg(){if(sheetY===null)return;const y=sheetY;sheetY=null;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y)}
-function openSheet(html){const sh=$('#sheet');sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=0;lockBg();sh.classList.add('on');$('#scrim').classList.add('on');
+function openSheet(html){const sh=$('#sheet');sh.innerHTML='<div class="shd"><div class="grab"></div><button class="shx" data-a="closeSheet" aria-label="Fechar">'+ic('x')+'</button></div>'+html;sh.style.transform='';sh.scrollTop=0;lockBg();sh.classList.add('on');$('#scrim').classList.add('on');
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>sh.querySelector('input,button:not(.grab)')?.focus({preventScroll:true}),260)}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');unlockBg()}
+function closeSheet(){const sh=$('#sheet');sh.style.transform='';sh.style.transition='';sh.classList.remove('on');$('#scrim').classList.remove('on');unlockBg()}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const scaleH=(id,l,n=5,v='')=>`<label>${l}</label><div class="scale ${n===10?'scale10':''}" data-scale="${id}">${[...Array(n)].map((_,i)=>`<button type="button" aria-pressed="${+v===i+1}" data-a="pick" data-v="${i+1}">${i+1}</button>`).join('')}</div>`;
 const scaleVal=id=>$(`[data-scale="${id}"] [aria-pressed=true]`)?.dataset.v||'';
@@ -1682,6 +1690,16 @@ const A={
   propSave:b=>{const pr=ui.proposals[b.dataset.i][b.dataset.k];put('routines',{id:uid(),ts:Date.now(),name:pr.nome,ex:(pr.exercicios||[]).map(e=>({n:e.nome,s:+e.series||3,r:String(e.reps||'10'),rest:+e.descanso||60,rir:e.rir||'',note:e.obs||''}))});pr.saved=true;toast('Rotina salva');render()},
   propDrop:b=>{ui.proposals[b.dataset.i].splice(+b.dataset.k,1);render()},
 };
+{const sh=()=>document.getElementById('sheet');let y0=0,dy=0,t0=0,drag=false,from=false;
+document.addEventListener('touchstart',e=>{const s=sh();if(!s||!s.classList.contains('on')||!s.contains(e.target))return;
+  from=!!e.target.closest('.shd')||s.scrollTop<=0;if(e.target.closest('input,textarea,select'))from=!!e.target.closest('.shd');
+  y0=e.touches[0].clientY;dy=0;t0=Date.now();drag=false},{passive:true});
+document.addEventListener('touchmove',e=>{const s=sh();if(!from||!s||!s.classList.contains('on'))return;dy=e.touches[0].clientY-y0;
+  if(!drag&&dy>6&&(s.scrollTop<=0||e.target.closest('.shd'))){drag=true;s.classList.add('drag')}
+  if(drag){if(e.cancelable)e.preventDefault();s.style.transform=`translateY(${Math.max(0,dy)}px)`}},{passive:false});
+document.addEventListener('touchend',()=>{const s=sh();if(!drag||!s){from=false;return}drag=false;from=false;s.classList.remove('drag');
+  const v=dy/Math.max(1,Date.now()-t0);if(dy>110||(dy>40&&v>.6)){s.style.transition='transform .2s ease';s.style.transform='translateY(100%)';setTimeout(closeSheet,180)}
+  else{s.style.transition='transform .2s ease';s.style.transform='';setTimeout(()=>s.style.transition='',220)}},{passive:true});}
 {let pb=null,px=0,py=0;const clr=()=>{pb&&pb.classList.remove('pressed');pb=null};
 document.addEventListener('touchstart',e=>{clr();const b=e.target.closest('button,[role=button],.chip');if(!b||b.disabled)return;pb=b;px=e.touches[0].clientX;py=e.touches[0].clientY;b.classList.add('pressed')},{passive:true});
 document.addEventListener('touchmove',e=>{if(pb&&(Math.abs(e.touches[0].clientX-px)>6||Math.abs(e.touches[0].clientY-py)>6))clr()},{passive:true});
