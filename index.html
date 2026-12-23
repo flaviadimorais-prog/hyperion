@@ -173,8 +173,10 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 .msg.u{background:var(--pri);color:var(--priInk);margin-left:15%}
 .msg.a{background:var(--s1);margin-right:6%}
 .steps{display:flex;gap:6px;margin:10px 0 18px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--s2)}.steps i.on{background:var(--pri)}
-.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;transition:transform .25s}
-.toast.on{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:calc(100% - 40px);width:max-content;background:var(--s2);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.45);padding:12px 18px;border-radius:16px;font-weight:600;font-size:15px;line-height:1.35;text-align:center;z-index:60;opacity:0;visibility:hidden;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s .25s}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .25s,opacity .25s}
+.toast::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pri);margin-right:10px;vertical-align:2px}
+@media (prefers-reduced-motion:reduce){.toast,.toast.on{transition:none}}
 .pr{display:inline-block;background:var(--pri);color:var(--priInk);font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px}
 .empty{text-align:center;padding:28px 10px}
 .empty h2{margin:12px 0 6px}
@@ -271,7 +273,7 @@ const mmss=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=
 const pace=secPerKm=>secPerKm&&isFinite(secPerKm)?mmss(secPerKm):'—';
 const parseT=t=>{t=String(t||'').trim();if(!t)return 0;const p=t.split(':').map(Number);if(p.some(isNaN))return 0;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('treino.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('treino.'+k,JSON.stringify(v))}catch{}}};
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
+const toast=t=>{const e=$('#toast');e.textContent=String(t).replace(/^✓\s*/,'');e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)};
 const vib=p=>{try{navigator.vibrate?.(p)}catch{}};
 let actx=null;
 const audio=()=>{try{actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume?.()}catch{}};

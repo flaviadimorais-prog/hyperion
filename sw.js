@@ -1,5 +1,5 @@
 // Hyperion — service worker: abre o app sem internet e pega atualizações quando há conexão.
-const V='hyperion-v4';
+const V='hyperion-v5';
 const SHELL=['./','index.html','supabase.js','manifest.json',
   ...['lime','dark','white','blue','lilac','orange'].flatMap(k=>[`icons/${k}-180.png`,`icons/${k}-192.png`])];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
