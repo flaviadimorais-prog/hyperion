@@ -142,7 +142,7 @@ nav.tabs .go .ic{width:28px;height:28px}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none}
 .scrim.on{display:block}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--s1);border-radius:26px 26px 0 0;max-height:92vh;overflow:auto;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;max-width:720px;margin:0 auto}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--s1);border-radius:26px 26px 0 0;max-height:92vh;overflow:auto;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;max-width:720px;margin:0 auto}
 .sheet.on{transform:none;visibility:visible;transition:transform .25s ease}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--s2);border-radius:18px;padding:14px 16px;margin-top:10px;min-height:64px}
@@ -230,7 +230,7 @@ pre{white-space:pre-wrap}
 .hero h2{max-width:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:380px){.hero h2{font-size:32px}.tile .num{font-size:22px}.runstats .num{font-size:22px}}
-button:active,[role=button]:active,.chip:active{transform:scale(.96);filter:brightness(.9)}button,[role=button]{transition:transform .08s,filter .08s}
+@media(hover:hover){button:active,[role=button]:active,.chip:active{transform:scale(.97);filter:brightness(.9)}}.pressed{transform:scale(.97);filter:brightness(.9)}button,[role=button]{transition:transform .08s,filter .08s}
 
 /* ===== v3 — direção visual ===== */
 .tr input{min-height:44px}.tr .ck{min-height:44px;height:44px}
@@ -1349,8 +1349,13 @@ async function ask(q){
 }
 
 /* ================= SHEETS ================= */
-function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');$('#scrim').classList.add('on');setTimeout(()=>$('#sheet').querySelector('input,button:not(.grab)')?.focus({preventScroll:true}),260)}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+/* trava o fundo enquanto a folha está aberta e devolve a rolagem exata ao fechar */
+let sheetY=null;
+function lockBg(){if(sheetY!==null)return;sheetY=window.scrollY;const b=document.body.style;b.position='fixed';b.top=-sheetY+'px';b.left='0';b.right='0';b.width='100%'}
+function unlockBg(){if(sheetY===null)return;const y=sheetY;sheetY=null;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y)}
+function openSheet(html){const sh=$('#sheet');sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=0;lockBg();sh.classList.add('on');$('#scrim').classList.add('on');
+  if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>sh.querySelector('input,button:not(.grab)')?.focus({preventScroll:true}),260)}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');unlockBg()}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const scaleH=(id,l,n=5,v='')=>`<label>${l}</label><div class="scale ${n===10?'scale10':''}" data-scale="${id}">${[...Array(n)].map((_,i)=>`<button type="button" aria-pressed="${+v===i+1}" data-a="pick" data-v="${i+1}">${i+1}</button>`).join('')}</div>`;
 const scaleVal=id=>$(`[data-scale="${id}"] [aria-pressed=true]`)?.dataset.v||'';
@@ -1619,6 +1624,10 @@ const A={
   propSave:b=>{const pr=ui.proposals[b.dataset.i][b.dataset.k];put('routines',{id:uid(),ts:Date.now(),name:pr.nome,ex:(pr.exercicios||[]).map(e=>({n:e.nome,s:+e.series||3,r:String(e.reps||'10'),rest:+e.descanso||60,rir:e.rir||'',note:e.obs||''}))});pr.saved=true;toast('Rotina salva');render()},
   propDrop:b=>{ui.proposals[b.dataset.i].splice(+b.dataset.k,1);render()},
 };
+{let pb=null,px=0,py=0;const clr=()=>{pb&&pb.classList.remove('pressed');pb=null};
+document.addEventListener('touchstart',e=>{clr();const b=e.target.closest('button,[role=button],.chip');if(!b||b.disabled)return;pb=b;px=e.touches[0].clientX;py=e.touches[0].clientY;b.classList.add('pressed')},{passive:true});
+document.addEventListener('touchmove',e=>{if(pb&&(Math.abs(e.touches[0].clientX-px)>6||Math.abs(e.touches[0].clientY-py)>6))clr()},{passive:true});
+['touchend','touchcancel'].forEach(t=>document.addEventListener(t,()=>setTimeout(clr,90),{passive:true}));addEventListener('scroll',clr,{passive:true,capture:true})}
 {let sx=0,sy=0,on=false;document.addEventListener('touchstart',e=>{on=!!e.target.closest('#wkstrip');if(on){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
 document.addEventListener('touchend',e=>{if(!on)return;on=false;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){ui.sel=addDays(ui.sel,dx<0?7:-7);render();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:true})}
 document.addEventListener('click',e=>{
