@@ -340,6 +340,21 @@ input[type=checkbox],input[type=radio]{accent-color:#C4FF39}
 .pgd label{margin:0;font-weight:600;color:var(--ink)}
 .fmt{margin-top:12px}.fmt summary{min-height:44px;display:flex;align-items:center;color:var(--priText);font-weight:600;font-size:14px}
 .fmt pre{background:var(--s2);border-radius:12px;padding:12px;font-size:13px;line-height:1.5;margin:4px 0 8px;font-family:ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
+
+/* ===== v3 — topo seguro e treino ativo ===== */
+/* faixa sólida atrás do relógio/ilha do iPhone: nada passa por baixo */
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:60;pointer-events:none}
+.wk-head{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;padding:calc(8px + env(safe-area-inset-top)) 16px 10px;top:0}
+.wk-head .whr{display:flex;align-items:center;gap:12px}
+.wk-head h2{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-head .wmeta{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;font-variant-numeric:tabular-nums}
+.wk-head .wmeta b{color:var(--ink);font-weight:600}
+.wk-head .wmin{width:44px;height:44px;min-height:44px;padding:0;border-radius:14px;background:var(--s2);display:grid;place-items:center;flex:none}
+.wk-head .wfin{min-height:44px;padding:0 16px;flex:none}
+.wk-head .prog{margin-top:10px;height:4px}
+.ex{scroll-margin-top:calc(90px + env(safe-area-inset-top))}
+.exmore{width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;background:transparent;color:var(--mut);display:grid;place-items:center;flex:none;align-self:flex-start}
+.exst{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);background:var(--s2);border-radius:999px;padding:3px 9px;margin:6px 6px 0 0}.exst.w{color:#1a0f00;background:var(--warn)}
 .icopt{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--tx2);font-size:12px;font-weight:600;min-height:0}.icopt img,.icopt .plus{width:60px;height:60px;border-radius:14px;border:2px solid transparent;object-fit:cover}.icopt .plus{display:grid;place-items:center;background:var(--s2);font-size:28px;color:var(--tx)}.icopt.on img,.icopt.on .plus{border-color:var(--pri)}.icopt.on{color:var(--tx)}
 </style>
 </head>
@@ -1011,11 +1026,11 @@ function vImport(){return `<div class="wrap"><div class="row" style="margin-top:
 function vWorkout(){
   const a=active,adv=P().mode==='adv',total=a.ex.reduce((s,e)=>s+e.sets.length,0),done=doneSets(a);
   const exDone=a.ex.filter(e=>e.sets.length&&e.sets.every(x=>x.ok)).length;
-  return `<div class="wk-head"><div class="in"><div class="row"><button class="btn-ghost" data-a="minimize" aria-label="Minimizar">${ic('down')}</button><div class="sp"><h2 style="font-size:20px">${esc(a.name)}</h2><span class="mut small"><span id="elapsed">${mmss((Date.now()-a.start)/1000)}</span> · ${exDone}/${a.ex.length} exercícios · ${done}/${total} séries</span></div><button class="btn-pri" data-a="finish">Finalizar</button></div>
+  return `<div class="wk-head"><div class="in"><div class="whr"><button class="wmin" data-a="minimize" aria-label="Minimizar">${ic('down')}</button><div class="sp"><h2>${esc(a.name)}</h2><span class="wmeta"><b id="elapsed">${mmss((Date.now()-a.start)/1000)}</b> · ${done}/${total} séries · ${exDone}/${a.ex.length} ex.</span></div><button class="btn-pri wfin" data-a="finish">Finalizar</button></div>
     <div class="prog"><i style="width:${total?done/total*100:0}%"></i></div></div></div>
   <div class="wrap ${adv?'adv':''}">
   ${a.ex.map((e,i)=>{const l=lastFor(e.n,a.start),sg=suggestion(e);return `<div class="ex ${e.skip?'skip':''}">
-    <div class="row" style="flex-wrap:nowrap">${exIcon(e.n,e.c)}<div class="sp">${e.bs?`<span class="eyebrow">Bi-set ${esc(e.bs)}</span>`:''}<h3>${esc(e.n)}</h3><p class="mut small">${e.c?esc(e.r):e.sets.length+'×'+esc(e.r)+' · '+(e.bs&&!e.rest?'sem descanso, vá para o próximo':esc(e.rest)+'s')}${e.rir!==''&&e.rir!=null?' · RIR '+esc(e.rir):''}</p></div></div>
+    <div class="row" style="flex-wrap:nowrap">${exIcon(e.n,e.c)}<div class="sp">${e.bs?`<span class="eyebrow">Bi-set ${esc(e.bs)}</span>`:''}<h3>${esc(e.n)}</h3><p class="mut small">${e.c?esc(e.r):e.sets.length+'×'+esc(e.r)+' · '+(e.bs&&!e.rest?'sem descanso, vá para o próximo':esc(e.rest)+'s')}${e.rir!==''&&e.rir!=null?' · RIR '+esc(e.rir):''}</p>${e.pain?'<span class="exst w">Dor registrada</span>':''}${e.note?'<span class="exst">Com observação</span>':''}</div><button class="exmore" data-a="exMenu" data-i="${i}" aria-label="Opções de ${esc(e.n)}">${ic('more')}</button></div>
     ${e.tnote?`<p class="small" style="margin-top:6px">${esc(e.tnote)}</p>`:''}
     ${sg&&!e.skip?`<div class="tip ${sg.w?'w':''}">${esc(sg.t)}</div>`:''}
     ${e.skip?'<p class="mut" style="margin-top:8px">Exercício pulado.</p>':`<div class="tbl"><div class="tr h"><span style="text-align:center">#</span><span>ANTERIOR</span><span style="text-align:center">${e.c?'':'KG'}</span><span style="text-align:center">${e.c?'MIN':'REPS'}</span>${adv?'<span style="text-align:center">RIR</span>':''}<span></span></div>
@@ -1025,10 +1040,8 @@ function vWorkout(){
       <input inputmode="numeric" data-f="r" data-i="${i}" data-j="${j}" value="${esc(s.r)}" placeholder="${esc(pv?.r??top)}" aria-label="Repetições série ${j+1}">
       ${adv?`<input inputmode="numeric" data-f="rir" data-i="${i}" data-j="${j}" value="${esc(s.rir??'')}" placeholder="${esc(e.rir??'')}" aria-label="RIR série ${j+1}">`:''}
       <button class="ck" data-a="tick" data-i="${i}" data-j="${j}" aria-label="${s.ok?'Desfazer série':'Concluir série'}">${s.ok?ic('check'):'<span style="font-size:18px">○</span>'}</button></div>`}).join('')}</div>`}
-    ${ui.exTool===i?`<div style="margin-top:10px"><label>Observação</label><input data-xn="${i}" value="${esc(e.note||'')}" placeholder="Como foi a execução?"><label>Substituir por</label><div class="row"><input id="sub-${i}" placeholder="Novo exercício" style="flex:1"><button data-a="subEx" data-i="${i}">Trocar</button></div></div>`:''}
-    <div class="exbar"><button data-a="addSet" data-i="${i}">+ Série</button>${e.sets.length>1?`<button data-a="rmSet" data-i="${i}">− Série</button>`:''}
-      <button data-a="exTool" data-i="${i}">Nota / trocar</button><button data-a="pain" data-i="${i}" ${e.pain?'style="background:var(--warn);color:#1a0f00"':''}>${e.pain?'Dor registrada':'Registrar dor'}</button>
-      <button data-a="skipEx" data-i="${i}">${e.skip?'Retomar':'Pular'}</button>${i>0?`<button data-a="exUp" data-i="${i}" aria-label="Mover para cima">${ic('up')}</button>`:''}</div></div>`}).join('')}
+    ${ui.exTool===i?`<div style="margin-top:10px"><label>Observação</label><input data-xn="${i}" value="${esc(e.note||'')}" placeholder="Como foi a execução?"><label>Substituir por</label><div class="row"><input id="sub-${i}" placeholder="Novo exercício" style="flex:1"><button data-a="subEx" data-i="${i}">Trocar</button></div><button class="lnk" style="margin-top:6px" data-a="exTool" data-i="${i}">Pronto</button></div>`:''}
+    </div>`}).join('')}
   <div class="row" style="margin-top:12px"><input id="addex" placeholder="Adicionar exercício" style="flex:1"><button data-a="addEx">Adicionar</button></div>
   <button class="btn-pri btn-big" style="margin-top:16px" data-a="finish">Finalizar treino</button>
   <button class="btn-dan" style="width:100%;margin-top:10px" data-a="discard">Descartar treino</button>
@@ -1571,6 +1584,13 @@ const A={
     const nj=e.sets.findIndex(x=>!x.ok),ni=nj<0?active.ex.findIndex((x,k)=>k>i&&!x.skip&&x.sets.some(y=>!y.ok)):i;
     const next=nj>=0?`${e.n} · série ${nj+1}`:ni>=0?'Próximo: '+active.ex[ni].n:'Último exercício concluído';
     if(+e.rest>0)startRest(+e.rest,next);render()},
+  exMenu:b=>{const i=+b.dataset.i,e=active.ex[i];const O=(a,t,sub,x='')=>`<button class="opt" data-a="${a}" data-i="${i}" ${x}><span class="sp"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
+    openSheet(`<h2>${esc(e.n)}</h2><p class="mut" style="margin-top:4px">${e.sets.length} séries</p>
+      <div class="grid2" style="margin-top:12px"><button data-a="addSet" data-i="${i}" data-close="1">+ Série</button><button data-a="rmSet" data-i="${i}" data-close="1" ${e.sets.length>1?'':'disabled'}>− Série</button></div>
+      ${O('exTool','Observação ou trocar exercício','Anote a execução ou substitua por outro','data-close="1"')}
+      ${O('pain',e.pain?'Tirar registro de dor':'Registrar dor',e.pain?'':'Fica salvo no histórico deste exercício','data-close="1"')}
+      ${O('skipEx',e.skip?'Retomar exercício':'Pular exercício','','data-close="1"')}
+      ${i>0?O('exUp','Mover para cima','','data-close="1"'):''}`)},
   addSet:b=>{const s=active.ex[+b.dataset.i].sets,l=s.at(-1)||{};s.push({w:l.w||'',r:l.r||'',rir:'',ok:false});saveActive();render()},
   rmSet:b=>{active.ex[+b.dataset.i].sets.pop();saveActive();render()},
   exTool:b=>{ui.exTool=ui.exTool===+b.dataset.i?null:+b.dataset.i;render()},
@@ -1670,7 +1690,7 @@ document.addEventListener('touchmove',e=>{if(pb&&(Math.abs(e.touches[0].clientX-
 document.addEventListener('touchend',e=>{if(!on)return;on=false;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){ui.sel=addDays(ui.sel,dx<0?7:-7);render();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:true})}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t&&!e.target.closest('[data-a]')){ui.tab=t.dataset.tab;ui.edit=null;ui.imp=null;ui.detail=null;ui.view=null;closeSheet();history.replaceState(null,'','#'+ui.tab);render();scrollTo(0,0);return}
-  const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='DIV')e.preventDefault();f(b)}
+  const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='DIV')e.preventDefault();if(b.dataset.close)closeSheet();f(b)}
 });
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
