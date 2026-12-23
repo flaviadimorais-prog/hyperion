@@ -308,7 +308,13 @@ function put(kind,obj){obj.updated=Date.now();const a=S[kind],i=a.findIndex(x=>x
 function del(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);LS.set(kind,S[kind]);push(kind,id,'del')}
 
 /* ---- Supabase ---- */
-const CFG=()=>LS.get('sb',null);
+const EMBED={url:'https://fwdrfhitfbcwtuczcvsr.supabase.co',key:""};
+const CFG=()=>LS.get('sb',null)||(EMBED.key?EMBED:null);
+const EMBEDDED=()=>!!EMBED.key;
+/* Cada celular guarda os dados de UMA conta. Se outra pessoa entrar, o aparelho é limpo antes. */
+function wipeLocal(){KINDS.forEach(k=>{S[k]=[];LS.set(k,[])});pending=[];LS.set('pending',[]);['active','run','rest'].forEach(k=>LS.set(k,null));active=null;run=null;
+  Object.keys(localStorage).filter(k=>/^treino\.(seeded|pull)\./.test(k)).forEach(k=>localStorage.removeItem(k));ui.ob=null;ui.obStep=0;ui.an=null;ui.anStep=0;ui.view=null;ui.tab='hoje'}
+function claimDevice(id){const own=LS.get('owner',null);if(own&&own!==id)wipeLocal();if(own!==id)LS.set('owner',id)}
 let sb=null,session=null,lastErr='',flushing=0,syncing=0,flushT=null;
 const TBL='hyperion_items';
 const withTO=(p,ms=15000)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error('Sem resposta do servidor')),ms))]);
@@ -339,7 +345,7 @@ async function sync(){
   if(!sb||!session){setSync('local');return}
   if(!navigator.onLine){setSync('pend');return}
   if(syncing)return;syncing=1;setSync('busy');
-  try{const {all,key,max}=await pull();const seed='seeded.'+session.user.id;
+  try{claimDevice(session.user.id);const {all,key,max}=await pull();const seed='seeded.'+session.user.id;
     if(!LS.get(seed,false)){const rm=new Map(all.map(r=>[r.kind+'/'+r.id,r]));KINDS.forEach(k=>S[k].forEach(o=>{const r=rm.get(k+'/'+o.id);if(!r||(o.updated||0)>r.updated)addPending(k,o.id,'set')}));LS.set(seed,true)}
     LS.set(key,max);syncing=0;
     if(pending.length)await flush();else{lastErr='';setSync('ok')}
@@ -604,13 +610,13 @@ function vSetup(){const c=CFG()||{};return `<div class="wrap" style="padding-top
   <button class="btn-pri btn-big" style="margin-top:18px" data-a="setupSave">Conectar</button>
   <button class="btn-ghost" style="width:100%;margin-top:10px" data-a="useLocal">Usar só neste aparelho por enquanto</button></div>`}
 function vLogin(){return `<div class="wrap" style="padding-top:40px">${LOGO}<h1 style="margin-top:18px">Entrar</h1>
-  <p class="mut" style="margin-top:8px">Sua conta guarda todo o histórico e sincroniza entre aparelhos.</p>${localStorage.getItem('treino.joined')?'<div class="tip" style="margin-top:12px">✓ App configurado. Agora entre com seu e-mail e senha, ou toque em Criar conta se for a primeira vez.</div>':''}
+  <p class="mut" style="margin-top:8px">Sua conta guarda todo o histórico e sincroniza entre aparelhos.</p>${localStorage.getItem('treino.joined')&&!EMBEDDED()?'<div class="tip" style="margin-top:12px">✓ App configurado. Agora entre com seu e-mail e senha, ou toque em Criar conta se for a primeira vez.</div>':''}
   <label for="lg-mail">E-mail</label><input id="lg-mail" type="email" autocomplete="email" autocapitalize="off" value="${esc(LS.get('acct',null)?.email||'')}">
   <label for="lg-pw">Senha</label><input id="lg-pw" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres">
   <p class="small" id="lg-msg" style="margin-top:10px;min-height:18px"></p>
   <div class="grid2" style="margin-top:10px"><button class="btn-pri" data-a="login">Entrar</button><button data-a="signup">Criar conta</button></div>
-  <button class="btn-ghost" style="width:100%;margin-top:14px" data-a="goSetup">Trocar projeto Supabase</button>
-  <button class="btn-ghost" style="width:100%;margin-top:6px" data-a="useLocal">Usar só neste aparelho por enquanto</button></div>`}
+  ${EMBEDDED()?'':`<button class="btn-ghost" style="width:100%;margin-top:14px" data-a="goSetup">Trocar projeto Supabase</button>
+  <button class="btn-ghost" style="width:100%;margin-top:6px" data-a="useLocal">Usar só neste aparelho por enquanto</button>`}</div>`}
 function applyIcon(v){const h=v.startsWith('data:')?v:'icons/'+v+'-180.png';$('#ati').href=h;$('#fav').href=h}
 function iconFromFile(f){const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,180,180);const d=c.toDataURL('image/png');URL.revokeObjectURL(u);LS.set('icon',d);applyIcon(d);render();toast('Ícone trocado. Agora adicione de novo à tela de início.')};img.onerror=()=>toast('Não consegui abrir essa imagem');img.src=u}
 
@@ -622,7 +628,7 @@ async function authGo(up){const email=$('#lg-mail').value.trim(),pw=$('#lg-pw').
   try{const r=up?await withTO(sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}})):await withTO(sb.auth.signInWithPassword({email,password:pw}));
     if(r.error)throw r.error;
     if(!r.data.session){msg.textContent='Conta criada. Abra o e-mail de confirmação que o Supabase enviou, toque no link e depois volte aqui e toque em Entrar.';return}
-    session=r.data.session;LS.set('acct',{email,id:session.user.id});LS.set('localOnly',false);ui.gate=null;ui.loading=true;render();await sync();ui.loading=false;render();toast('Conta conectada')}
+    session=r.data.session;claimDevice(session.user.id);LS.set('acct',{email,id:session.user.id});LS.set('localOnly',false);ui.gate=null;ui.loading=true;render();await sync();ui.loading=false;render();toast('Conta conectada')}
   catch(e){const m=String(e.message||e);msg.textContent=/Invalid login/i.test(m)?'E-mail ou senha incorretos.':/not confirmed/i.test(m)?'Confirme seu e-mail primeiro (veja sua caixa de entrada).':/already registered/i.test(m)?'Esse e-mail já tem conta. Toque em Entrar.':'Não deu certo: '+m}}
 function navHTML(){
   const n=[['hoje','home','Hoje'],['treinos','list','Treinos'],null,['evolucao','chart','Evolução'],['perfil','user','Perfil']];
@@ -667,9 +673,9 @@ function heroCard(){
   const label=d===t?'Hoje':fDate(d,{weekday:'long',day:'numeric'});
   if(active)return `<div class="hero">${HERO_ART}<span class="kind">${ic('bolt')} Em andamento</span><h2>${esc(active.name)}</h2><p class="mut">${doneSets(active)} séries feitas · começou às ${new Date(active.start).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</p><button class="btn-pri btn-big" style="margin-top:16px" data-a="resume">CONTINUAR TREINO</button></div>`;
   if(run)return `<div class="hero">${HERO_ART}<span class="kind" style="color:var(--run)">${ic('run')} Em andamento</span><h2>${esc(run.name)}</h2><button class="btn-pri btn-big" style="margin-top:16px" data-a="resumeRun">CONTINUAR CORRIDA</button></div>`;
-  if(!activeRoutines().length)return `<div class="hero">${HERO_ART}<span class="kind">${ic('spark')} Primeiro passo</span><h2>Monte seu programa</h2><p class="mut" style="max-width:70%">Comece pela divisão sugerida (Upper/Lower + corrida), cole uma ficha em texto ou crie do zero.</p>
-    <button class="btn-pri btn-big" style="margin-top:16px" data-a="tplProgram">CRIAR PROGRAMA SUGERIDO</button>
-    <div class="grid2" style="margin-top:10px"><button data-a="goImport">Importar texto</button><button data-a="newRoutine">Criar do zero</button></div></div>`;
+  if(!activeRoutines().length){const an=anDone();return `<div class="hero">${HERO_ART}<span class="kind">${ic('spark')} ${an?'Próximo passo':'Primeiro passo'}</span><h2>${an?'Receba seu treino':'Conte sobre você'}</h2><p class="mut" style="max-width:78%">${an?'Envie o documento ao treinador e cole aqui a ficha que ele devolver.':'Saúde, rotina e objetivos em cerca de 10 minutos. Seu treino é montado a partir disso.'}</p>
+    <button class="btn-pri btn-big" style="margin-top:16px" data-a="${an?'coach':'anOpen'}">${an?'DOCUMENTO PARA O TREINADOR':'FAZER ANAMNESE'}</button>
+    <div class="grid2" style="margin-top:10px"><button data-a="goImport">Importar ficha</button><button data-a="newRoutine">Criar do zero</button></div></div>`}
   const doneHtml=done.length?`<p style="margin-top:10px">${ic('check','style="color:var(--pri);vertical-align:-5px"')} Feito: ${done.map(s=>esc(s.name||'Atividade')).join(', ')}</p>`:'';
   if(k==='rest'||!v)return `<div class="hero">${HERO_ART}<span class="kind" style="color:var(--rec)">${label}</span><h2>${k==='rest'?'Descanso':'Livre'}</h2><p class="mut" style="max-width:70%">${k==='rest'?'Recuperação também é treino. Descanso planejado não quebra sua sequência.':'Nada planejado para este dia.'}</p>${doneHtml}
     <div class="grid2" style="margin-top:16px"><button class="btn-ghost" data-a="swap" data-d="${d}">Planejar treino</button><button class="btn-ghost" data-a="startSheet">Atividade livre</button></div></div>`;
@@ -686,10 +692,13 @@ function heroCard(){
     <button class="btn-pri btn-big" style="margin-top:14px" data-a="startR" data-id="${r.id}">${ic('play','style="vertical-align:-5px;width:18px"')} INICIAR TREINO</button>
     ${r.after&&rById(r.after)?`<button style="width:100%;margin-top:10px" data-a="startR" data-id="${r.after}">Depois da corrida: ${esc(rById(r.after).name)}</button>`:''}<button class="btn-ghost" style="width:100%;margin-top:10px" data-a="swap" data-d="${d}">Trocar ou reagendar</button></div>`;
 }
-function anCard(){if(S.meta.some(x=>x.id==='anamnese')||P().anDismiss)return '';return `<div class="card"><span class="eyebrow">Comece por aqui</span><h2 style="margin-top:4px">Faça sua anamnese</h2><p class="mut" style="margin-top:6px">Saúde, dores, rotina e objetivos em 10 minutos. Gera o documento para o treinador montar seus treinos.</p><div class="grid2" style="margin-top:14px"><button class="btn-pri" data-a="anOpen">Começar</button><button class="btn-ghost" data-a="anDismiss">Depois</button></div></div>`}
+function anCard(){if(!activeRoutines().length||anDone()||P().anDismiss)return '';return `<div class="card"><span class="eyebrow">Comece por aqui</span><h2 style="margin-top:4px">Faça sua anamnese</h2><p class="mut" style="margin-top:6px">Saúde, dores, rotina e objetivos em 10 minutos. Gera o documento para o treinador montar seus treinos.</p><div class="grid2" style="margin-top:14px"><button class="btn-pri" data-a="anOpen">Começar</button><button class="btn-ghost" data-a="anDismiss">Depois</button></div></div>`}
+/* Programas pessoais (ex.: Projeto 12 semanas) não são oferecidos a contas novas:
+   só aparecem para quem já tem um ciclo instalado (a dona do programa). */
+const ownsCycles=()=>!!P().cycleId;
 function cycleCard(){
   const p=P();
-  if(p.cycleId===NEWC.id||(p.cyclesDismissed||[]).includes(NEWC.id))return '';
+  if(!ownsCycles()||p.cycleId===NEWC.id||(p.cyclesDismissed||[]).includes(NEWC.id))return '';
   return `<div class="card" style="border:1.5px solid var(--pri)"><span class="eyebrow">Novo programa pronto</span><h2 style="margin-top:4px">${NEWC.name}</h2>
     <p class="mut" style="margin-top:6px">${NEWC.blurb}</p>
     <div class="grid2" style="margin-top:14px"><button class="btn-pri" data-a="cycleView">Ver e instalar</button><button class="btn-ghost" data-a="cycleDismiss">Agora não</button></div></div>`;
@@ -767,7 +776,9 @@ function vTreinos(){
   }else if(ui.tsub==='programa'){
     const p=P(),wk=p.week||{},opts=v=>[['','—'],['rest','Descanso'],['run','Corrida livre'],['cardio','Cardio'],...activeRoutines().map(r=>['r:'+r.id,r.name])].map(([k,l])=>`<option value="${esc(k)}" ${k===(v??'')?'selected':''}>${esc(l)}</option>`).join('');
     const names=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-    body=(()=>{const cy=curCycle(),w=progWeek();if(!cy)return `<div class="card" style="border:1.5px solid var(--pri)"><span class="eyebrow">Disponível</span><h2 style="margin-top:4px">${NEWC.name}</h2><p class="mut" style="margin-top:6px">${NEWC.blurb}</p><button class="btn-pri" style="margin-top:12px;width:100%" data-a="cycleView">Ver e instalar</button></div>`;
+    body=(()=>{const cy=curCycle(),w=progWeek(),an=anDone();if(!cy)return `<div class="card"><span class="eyebrow">Seu programa</span><h2 style="margin-top:4px">Ainda sem programa</h2><p class="mut" style="margin-top:6px">Seu treino é montado para você. ${an?'Gere o documento para o treinador e importe a ficha que ele devolver.':'Comece pela anamnese: ela reúne o que o treinador precisa saber.'}</p>
+        <div class="grid2" style="margin-top:14px">${an?'<button class="btn-pri" data-a="coach">Documento p/ treinador</button>':'<button class="btn-pri" data-a="anOpen">Fazer anamnese</button>'}<button data-a="goImport">Importar ficha</button></div>
+        <p class="small mut" style="margin-top:12px">Também dá para montar suas rotinas à mão em Treinos → Rotinas e escolher o dia de cada uma abaixo.</p></div>`;
       return `<div class="card"><span class="eyebrow">${w>=1&&w<=cy.weeks?'Semana '+w+' de '+cy.weeks:w<1?'Começa em '+esc(fDate(p.programStart,{day:'numeric',month:'short'})):'Programa concluído'}</span><h2 style="margin-top:4px">${esc(cy.name)}</h2>
       ${cy.weeks>4?`<div class="prog" style="margin-top:12px"><i style="width:${Math.max(0,Math.min(1,w/cy.weeks))*100}%"></i></div>`:''}
       <h3 style="margin-top:16px">Como evoluir</h3>
@@ -1044,8 +1055,8 @@ function vPerfil(){
     <div class="card"><h2>Preferências</h2>
       <div class="row" style="margin-top:12px"><div class="sp"><b>Modo ${p.mode==='adv'?'avançado':'simples'}</b><p class="mut small">${p.mode==='adv'?'Mostra RIR, 1RM estimado e métricas técnicas.':'Só o essencial: carga, reps e descanso.'}</p></div><button data-a="toggleMode">${p.mode==='adv'?'Usar simples':'Usar avançado'}</button></div>
       <button class="opt" data-a="glossary"><span class="bd" style="background:var(--s1)">${ic('help')}</span><span class="sp"><b>O que é RIR, RPE, pace…</b><small>Glossário rápido</small></span></button></div>
-    ${(()=>{const a=S.meta.find(x=>x.id==='anamnese'),f=a?anFlags(a):[];return `<div class="card"><h2>Anamnese e treinador</h2><p class="mut">${a?'Atualizada em '+esc(fDate(a.date,{day:'numeric',month:'short',year:'numeric'}))+(f.length?' · '+f.length+' ponto(s) de atenção':''):'Avaliação completa de saúde, rotina e objetivos para montar treinos sob medida.'}</p>
-      <div class="grid2" style="margin-top:12px"><button class="${a?'':'btn-pri'}" data-a="anOpen">${a?'Revisar anamnese':'Fazer anamnese'}</button><button class="${a?'btn-pri':''}" data-a="coach">Documento p/ treinador</button></div></div>`})()}
+    ${(()=>{const a=S.meta.find(x=>x.id==='anamnese'),f=a?anFlags(a):[];return `<div class="card"><h2>Anamnese e treinador</h2><p class="mut">${a?(a.done?'Concluída':'Em andamento')+' · atualizada em '+esc(fDate(a.date,{day:'numeric',month:'short',year:'numeric'}))+(f.length?' · '+f.length+' ponto(s) de atenção':''):'Avaliação completa de saúde, rotina e objetivos para montar treinos sob medida.'}</p>
+      <div class="grid2" style="margin-top:12px"><button class="${a?.done?'':'btn-pri'}" data-a="anOpen">${a?.done?'Revisar anamnese':a?'Continuar anamnese':'Fazer anamnese'}</button><button class="${a?'btn-pri':''}" data-a="coach">Documento p/ treinador</button></div></div>`})()}
     ${(()=>{const cur=LS.get('icon','lime');return `<div class="card"><h2>Ícone do app</h2><p class="mut">Escolha o ícone da tela de início.</p>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px">${[['lime','Verde'],['dark','Escuro'],['white','Branco'],['blue','Azul'],['lilac','Lilás'],['orange','Laranja']].map(([k,n])=>`<button class="icopt ${cur===k?'on':''}" data-a="setIcon" data-v="${k}" aria-label="Ícone ${n}"><img src="icons/${k}-180.png" alt=""><span>${n}</span></button>`).join('')}
       <label class="icopt ${cur.startsWith('data:')?'on':''}" style="cursor:pointer"><input type="file" id="icon-file" accept="image/*" hidden>${cur.startsWith('data:')?`<img src="${cur}" alt="">`:`<span class="plus">+</span>`}<span>Minha foto</span></label></div>
@@ -1075,7 +1086,7 @@ const ENVS=['Academia completa','Academia de condomínio','Casa','Hotel','Ar liv
 const LEVELS=['Iniciante','Intermediário','Avançado','Retornando após uma pausa'];
 function defaultsOb(){const p=P();return Object.assign({name:'',age:'',birth:'',sex:'',height:'',weight:'',goals:['Recomposição corporal','Perder gordura','Ganhar massa muscular','Melhorar condicionamento','Ganhar força','Criar constância','Correr 5 km','Melhorar pace'],level:'Retornando após uma pausa',days:6,maxMin:60,period:'Manhã',strDays:4,runDays:2,env:['Academia completa'],equip:EQUIP.slice(0,17),injuries:'',pains:'',limits:'',conditions:'',meds:'',sleepQ:'',stress:'',restrictions:'',healthOk:false,goalWeight:'',goalDate:'',freq:6,runDist:5,runPace:'6:00'},p.onboarded?p:{})}
 function vOnboard(){
-  const o=ui.ob,s=ui.obStep,N=6,inp=(k,l,t='text',x='')=>`<label for="ob-${k}">${l}</label><input id="ob-${k}" data-ob="${k}" type="${t}" value="${esc(o[k]??'')}" ${x}>`;
+  const o=ui.ob,s=ui.obStep,N=4,inp=(k,l,t='text',x='')=>`<label for="ob-${k}">${l}</label><input id="ob-${k}" data-ob="${k}" type="${t}" value="${esc(o[k]??'')}" ${x}>`;
   const chips=(k,list,multi=true)=>`<div class="chips" style="margin-top:8px">${list.map(v=>{const on=multi?o[k].includes(v):o[k]===v;const rk=multi&&k==='goals'&&on?`<span class="rk">${o[k].indexOf(v)+1}</span>`:'';return `<button class="chip" aria-pressed="${on}" data-a="obChip" data-k="${k}" data-v="${esc(v)}" data-m="${multi?1:0}">${rk}${esc(v)}</button>`}).join('')}</div>`;
   const sc=(k,l)=>`<label>${l}</label><div class="scale">${[1,2,3,4,5].map(n=>`<button aria-pressed="${+o[k]===n}" data-a="obChip" data-k="${k}" data-v="${n}" data-m="0">${n}</button>`).join('')}</div>`;
   const steps=[
@@ -1096,11 +1107,10 @@ function vOnboard(){
 function finishOnboard(){
   const o=ui.ob,p=P();const health={injuries:o.injuries,pains:o.pains,limits:o.limits,conditions:o.conditions,meds:o.meds,restrictions:o.restrictions,sleepQ:o.sleepQ,stress:o.stress,confirmed:!!o.healthOk};
   put('meta',Object.assign({},p,o,{id:'profile',onboarded:true,health,mode:p.mode||'simple',tz:'America/Sao_Paulo',week:p.week||{}}));
-  if(!S.goals.length){
-    if(num(o.goalWeight))put('goals',{id:uid(),name:'Chegar aos '+nf(num(o.goalWeight))+' kg',cat:'peso',unit:'kg',start:num(o.weight),cur:'',target:num(o.goalWeight),deadline:o.goalDate,created:today(),hist:[]});
-    if(parseT(o.runPace))put('goals',{id:uid(),name:`Pace de ${o.runPace} nos ${nf(num(o.runDist)||5)} km`,cat:'corrida',unit:'min/km',start:'',cur:'',target:parseT(o.runPace)/60,deadline:'',created:today(),hist:[]});
-  }
-  ui.ob=null;ui.tab='hoje';render();toast('Perfil salvo');
+  // metas agora são criadas pela pessoa em Perfil → Metas (nada é pré-preenchido)
+  ui.ob=null;ui.tab='hoje';
+  if(!anDone()){ui.an=anDefaults();ui.anStep=0;ui.view='anam';render();scrollTo(0,0);toast('Perfil salvo. Agora a anamnese.');return}
+  render();toast('Perfil salvo');
 }
 
 
@@ -1113,6 +1123,7 @@ const ANOBJ=['Saúde e qualidade de vida','Perder gordura','Ganhar força','Ganh
 const ANLOC=['Academia completa','Academia do condomínio','Casa','Ar livre'];
 const ANEQ=['Halteres','Elásticos','Caneleiras','Bola','Colchonete','Banco','Barra','Máquinas','Polias','Esteira','Bicicleta','Elíptico','Nenhum'];
 const ANLIKE=['Musculação','Caminhada','Corrida','Bicicleta','Natação / hidro','Pilates','Dança','Funcional','Alongamento / yoga'];
+const anDone=()=>!!S.meta.find(x=>x.id==='anamnese')?.done;
 const anDefaults=()=>{const p=P(),a=S.meta.find(x=>x.id==='anamnese')||{};return Object.assign({name:p.name||'',age:p.age||'',sex:p.sex||'',height:p.height||'',weight:curWeight()||p.weight||'',waist:'',job:'',sitH:'',parq:PARQ.map(()=>''),cond:[],condOther:'',surg:'',injuries:p.health?.injuries||'',painLoc:[],painLvl:'',painWhen:'',meds:p.health?.meds||'',smoke:'',alcohol:'',preg:'',bp:'',hr:'',
   act:'',steps:'',sleepH:'',sleepQ:'',stress:'',energy:'',meals:'',water:'',
   trained:'',stopped:'',like:[],dislike:'',
@@ -1480,7 +1491,7 @@ const A={
   anOpen:()=>{ui.an=anDefaults();ui.anStep=0;ui.view='anam';closeSheet();render();scrollTo(0,0)},
   anClose:()=>{anSave();ui.view=null;ui.an=null;render()},
   anBack:()=>{ui.anStep=Math.max(0,ui.anStep-1);anSave();render();scrollTo(0,0)},
-  anNext:()=>{anSave();if(ui.anStep<7){ui.anStep++;render();scrollTo(0,0)}else{ui.view=null;ui.an=null;render();toast('Anamnese salva');sheetCoach()}},
+  anNext:()=>{anSave();if(ui.anStep<7){ui.anStep++;render();scrollTo(0,0)}else{ui.an.done=true;anSave();ui.view=null;ui.an=null;render();toast('✓ Anamnese concluída');sheetCoach()}},
   anChip:b=>{const a=ui.an,k=b.dataset.k,v=b.dataset.v;if(b.dataset.m==='1'){const none=/^(Nenhuma|Nenhum)$/;if(none.test(v))a[k]=a[k].includes(v)?[]:[v];else{a[k]=a[k].filter(x=>!none.test(x));a[k]=a[k].includes(v)?a[k].filter(x=>x!==v):[...a[k],v]}}else a[k]=a[k]===v?'':v;render()},
   anParq:b=>{ui.an.parq[+b.dataset.i]=b.dataset.v;render()},
   coach:()=>sheetCoach(),
@@ -1488,7 +1499,7 @@ const A={
   coachCopy:async()=>{const t=$('#coach-txt').value;try{await navigator.clipboard.writeText(t);toast('Copiado. Cole no seu GPT.')}catch{$('#coach-txt').select();toast('Selecione e copie o texto')}},
   coachShare:async()=>{try{await navigator.share({title:'Anamnese — Hyperion',text:$('#coach-txt').value})}catch{}},
   obChip:b=>{const o=ui.ob,k=b.dataset.k,v=b.dataset.v;if(b.dataset.m==='1'){o[k]=o[k].includes(v)?o[k].filter(x=>x!==v):[...o[k],v]}else o[k]=/^\d+$/.test(v)&&['sleepQ','stress'].includes(k)?+v:v;render()},
-  obNext:()=>{if(ui.obStep===0&&!String(ui.ob.name).trim()){toast('Como você se chama?');return}if(ui.obStep<5){ui.obStep++;render();scrollTo(0,0)}else finishOnboard()},
+  obNext:()=>{if(ui.obStep===0&&!String(ui.ob.name).trim()){toast('Como você se chama?');return}if(ui.obStep<3){ui.obStep++;render();scrollTo(0,0)}else finishOnboard()},
   obBack:()=>{ui.obStep--;render()},
 
   setupSave:async()=>{let url=$('#sb-url').value.trim().replace(/\/+$/,''),key=$('#sb-key').value.trim().replace(/\s+/g,'');if(!/^https:\/\/.+/.test(url)||key.length<20){toast('Confira a URL e a chave');return}
@@ -1497,11 +1508,11 @@ const A={
   goSetup:()=>{ui.gate='setup';render()},goLogin:()=>{ui.gate='login';render()},
   login:async()=>authGo(false),signup:async()=>authGo(true),
   syncNow:()=>{sync();toast('Sincronizando…')},
-  logout:async()=>{if(pending.length&&!confirm('Há '+pending.length+' alterações ainda não enviadas. Sair mesmo assim? Elas continuam neste aparelho.'))return;try{await sb?.auth.signOut()}catch{}session=null;LS.set('acct',null);ui.gate='login';render()},
-  invite:async()=>{const c=CFG();const link=location.origin+location.pathname+'?sb='+encodeURIComponent(btoa(JSON.stringify({url:c.url,key:c.key})));let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch{}
+  logout:async()=>{if(pending.length&&!confirm('Há '+pending.length+' alterações ainda não enviadas. Sair mesmo assim? Elas continuam neste aparelho.'))return;const erase=confirm('Apagar também os dados deste celular?\n\nOK = apagar (recomendado se o celular não é seu ou outra pessoa vai usar).\nCancelar = manter neste celular. Seus dados continuam salvos na sua conta.');try{await sb?.auth.signOut()}catch{}session=null;LS.set('acct',null);if(erase){wipeLocal();LS.set('owner',null)}ui.gate='login';render()},
+  invite:async()=>{const c=CFG();const link=EMBEDDED()?location.origin+location.pathname:location.origin+location.pathname+'?sb='+encodeURIComponent(btoa(JSON.stringify({url:c.url,key:c.key})));let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch{}
     openSheet(`<div style="text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:var(--pri);color:var(--priInk);display:grid;place-items:center;margin:4px auto 10px;font-size:28px;font-weight:800">✓</div><h2>${ok?'Link copiado':'Link de convite pronto'}</h2><p class="mut" style="margin-top:6px">${ok?'Agora cole no WhatsApp ou no e-mail e envie para você ou seus pais.':'Toque e segure no link abaixo para copiar.'}</p></div>
       <textarea readonly id="inv-link" style="min-height:96px;font-size:12px;margin-top:14px" onclick="this.select()">${esc(link)}</textarea>
-      <p class="small mut" style="margin-top:8px">O link é longo de propósito: ele leva a configuração do app. Quem abrir vai direto para a tela Entrar / Criar conta.</p>
+      <p class="small mut" style="margin-top:8px">${EMBEDDED()?'Quem abrir cria a própria conta e só vê os próprios dados.':'O link é longo de propósito: ele leva a configuração do app. Quem abrir vai direto para a tela Entrar / Criar conta.'}</p>
       <div class="grid2" style="margin-top:12px">${navigator.share?'<button class="btn-pri" data-a="invShare">Enviar por…</button>':'<button class="btn-pri" data-a="invCopy">Copiar de novo</button>'}<button class="btn-ghost" data-a="closeSheet">Pronto</button></div>`)},
   invCopy:async()=>{try{await navigator.clipboard.writeText($('#inv-link').value);toast('✓ Copiado de novo')}catch{$('#inv-link').select()}},
   invShare:async()=>{try{await navigator.share({title:'Hyperion',text:'Instale o Hyperion: abra o link, crie sua conta e adicione à tela de início. '+$('#inv-link').value});toast('✓ Enviado')}catch{}},
