@@ -585,6 +585,7 @@ function render(){
   else if(ui.view==='treino'&&active)html=vWorkout();
   else if(ui.view==='corrida'&&run)html=vRun();
   else if(ui.view==='ai')html=vAI();
+  else if(ui.view==='anam'&&ui.an)html=vAnam();
   else{ui.view=null;html=`<div class="top">${LOGO}<div class="sp"></div>${syncHTML()}</div>`+({hoje:vHoje,treinos:vTreinos,evolucao:vEvo,perfil:vPerfil}[ui.tab])()}
   $('#root').innerHTML=html;
   const navOn=p.onboarded&&!ui.view&&!ui.gate&&!ui.loading&&(CFG()||LS.get('localOnly',false))&&(LS.get('acct',null)||LS.get('localOnly',false));$('#nav').hidden=!navOn;
@@ -657,7 +658,7 @@ function vHoje(){
       <div class="tile"><div class="mut">Sequência</div><div class="num lime">${weekStreak()} sem</div><div class="mut">semanas cumpridas</div></div>
       <div class="tile"><div class="mut">Volume na semana</div><div class="num">${kg(st.vol)}</div><div class="mut">${S.sessions.length} atividades no total</div></div>
     </div>
-    ${cycleCard()}${checkinCard()}
+    ${cycleCard()}${anCard()}${checkinCard()}
   </div>`;
 }
 function heroCard(){
@@ -684,6 +685,7 @@ function heroCard(){
     <button class="btn-pri btn-big" style="margin-top:14px" data-a="startR" data-id="${r.id}">${ic('play','style="vertical-align:-5px;width:18px"')} INICIAR TREINO</button>
     ${r.after&&rById(r.after)?`<button style="width:100%;margin-top:10px" data-a="startR" data-id="${r.after}">Depois da corrida: ${esc(rById(r.after).name)}</button>`:''}<button class="btn-ghost" style="width:100%;margin-top:10px" data-a="swap" data-d="${d}">Trocar ou reagendar</button></div>`;
 }
+function anCard(){if(S.meta.some(x=>x.id==='anamnese')||P().anDismiss)return '';return `<div class="card"><span class="eyebrow">Comece por aqui</span><h2 style="margin-top:4px">Faça sua anamnese</h2><p class="mut" style="margin-top:6px">Saúde, dores, rotina e objetivos em 10 minutos. Gera o documento para o treinador montar seus treinos.</p><div class="grid2" style="margin-top:14px"><button class="btn-pri" data-a="anOpen">Começar</button><button class="btn-ghost" data-a="anDismiss">Depois</button></div></div>`}
 function cycleCard(){
   const p=P();
   if(p.cycleId===NEWC.id||(p.cyclesDismissed||[]).includes(NEWC.id))return '';
@@ -1041,6 +1043,8 @@ function vPerfil(){
     <div class="card"><h2>Preferências</h2>
       <div class="row" style="margin-top:12px"><div class="sp"><b>Modo ${p.mode==='adv'?'avançado':'simples'}</b><p class="mut small">${p.mode==='adv'?'Mostra RIR, 1RM estimado e métricas técnicas.':'Só o essencial: carga, reps e descanso.'}</p></div><button data-a="toggleMode">${p.mode==='adv'?'Usar simples':'Usar avançado'}</button></div>
       <button class="opt" data-a="glossary"><span class="bd" style="background:var(--s1)">${ic('help')}</span><span class="sp"><b>O que é RIR, RPE, pace…</b><small>Glossário rápido</small></span></button></div>
+    ${(()=>{const a=S.meta.find(x=>x.id==='anamnese'),f=a?anFlags(a):[];return `<div class="card"><h2>Anamnese e treinador</h2><p class="mut">${a?'Atualizada em '+esc(fDate(a.date,{day:'numeric',month:'short',year:'numeric'}))+(f.length?' · '+f.length+' ponto(s) de atenção':''):'Avaliação completa de saúde, rotina e objetivos para montar treinos sob medida.'}</p>
+      <div class="grid2" style="margin-top:12px"><button class="${a?'':'btn-pri'}" data-a="anOpen">${a?'Revisar anamnese':'Fazer anamnese'}</button><button class="${a?'btn-pri':''}" data-a="coach">Documento p/ treinador</button></div></div>`})()}
     ${(()=>{const cur=LS.get('icon','lime');return `<div class="card"><h2>Ícone do app</h2><p class="mut">Escolha o ícone da tela de início.</p>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px">${[['lime','Verde'],['dark','Escuro'],['white','Branco'],['blue','Azul'],['lilac','Lilás'],['orange','Laranja']].map(([k,n])=>`<button class="icopt ${cur===k?'on':''}" data-a="setIcon" data-v="${k}" aria-label="Ícone ${n}"><img src="icons/${k}-180.png" alt=""><span>${n}</span></button>`).join('')}
       <label class="icopt ${cur.startsWith('data:')?'on':''}" style="cursor:pointer"><input type="file" id="icon-file" accept="image/*" hidden>${cur.startsWith('data:')?`<img src="${cur}" alt="">`:`<span class="plus">+</span>`}<span>Minha foto</span></label></div>
@@ -1097,6 +1101,106 @@ function finishOnboard(){
   }
   ui.ob=null;ui.tab='hoje';render();toast('Perfil salvo');
 }
+
+
+/* ================= ANAMNESE ================= */
+const PARQ=['Algum médico já disse que você tem problema no coração ou pressão alta?','Você sente dor no peito em repouso, nas atividades do dia a dia ou quando faz atividade física?','Você perde o equilíbrio por tontura ou perdeu a consciência nos últimos 12 meses?','Você já foi diagnosticado(a) com outra doença crônica (além de coração ou pressão)?','Você toma remédios receitados para alguma doença crônica?','Você tem problema nos ossos, articulações ou músculos que pode piorar com atividade física?','Algum médico já disse que você só deve fazer atividade física com supervisão médica?'];
+const COND=['Hipertensão','Diabetes','Colesterol alto','Doença cardíaca','Arritmia','Asma / bronquite','Osteoporose','Artrose','Hérnia de disco','Dor lombar crônica','Problema de tireoide','Obesidade','Ansiedade / depressão','Labirintite / tontura','Nenhuma'];
+const PAINLOC=['Pescoço','Ombro','Cotovelo','Punho / mão','Coluna (meio)','Lombar','Quadril','Joelho','Tornozelo / pé','Nenhuma'];
+const ACT=['Sedentário (quase nada)','Pouco ativo (caminhadas ocasionais)','Ativo 1–2x/semana','Ativo 3x+/semana'];
+const ANOBJ=['Saúde e qualidade de vida','Perder gordura','Ganhar força','Ganhar massa muscular','Melhorar condicionamento','Mobilidade e flexibilidade','Controlar pressão / glicemia','Aliviar dores','Equilíbrio e prevenção de quedas','Correr / caminhar mais','Criar constância'];
+const ANLOC=['Academia completa','Academia do condomínio','Casa','Ar livre'];
+const ANEQ=['Halteres','Elásticos','Caneleiras','Bola','Colchonete','Banco','Barra','Máquinas','Polias','Esteira','Bicicleta','Elíptico','Nenhum'];
+const ANLIKE=['Musculação','Caminhada','Corrida','Bicicleta','Natação / hidro','Pilates','Dança','Funcional','Alongamento / yoga'];
+const anDefaults=()=>{const p=P(),a=S.meta.find(x=>x.id==='anamnese')||{};return Object.assign({name:p.name||'',age:p.age||'',sex:p.sex||'',height:p.height||'',weight:curWeight()||p.weight||'',waist:'',job:'',sitH:'',parq:PARQ.map(()=>''),cond:[],condOther:'',surg:'',injuries:p.health?.injuries||'',painLoc:[],painLvl:'',painWhen:'',meds:p.health?.meds||'',smoke:'',alcohol:'',preg:'',bp:'',hr:'',
+  act:'',steps:'',sleepH:'',sleepQ:'',stress:'',energy:'',meals:'',water:'',
+  trained:'',stopped:'',like:[],dislike:'',
+  tSit:'',tPush:'',tPlank:'',tWalk:'',tToe:'',
+  obj:[],objTxt:'',days:p.days||'',minutes:p.maxMin||'',place:[],equip:[],when:'',barriers:'',motiv:'',notes:'',medOk:''},a)};
+const anFlags=a=>{const f=[];if(a.parq.some(x=>x==='Sim'))f.push('Respondeu SIM em pergunta(s) do PAR-Q: liberação médica recomendada antes de aumentar a intensidade.');
+  if(num(a.painLvl)>=5)f.push('Dor atual intensa ('+a.painLvl+'/10)'+(a.painLoc.length?' em '+a.painLoc.join(', '):'')+'.');
+  if(a.cond.some(c=>/card|Arrit|Hiper/.test(c)))f.push('Condição cardiovascular informada: monitorar esforço percebido e, se possível, frequência cardíaca e pressão.');
+  if(a.cond.includes('Diabetes'))f.push('Diabetes: atenção a hipoglicemia (treinar alimentado, ter algo doce por perto).');
+  if(a.cond.some(c=>/Osteop|Labir/.test(c)))f.push('Risco de queda/fratura: priorizar exercícios com apoio e progressão lenta.');
+  if(/^Sedent/.test(a.act))f.push('Sedentário: começar com volume e intensidade baixos e progredir devagar.');
+  if(+a.age>=60)f.push('60+ anos: incluir equilíbrio, mobilidade e força funcional.');
+  if(a.preg==='Sim')f.push('Gestante: exige liberação e acompanhamento obstétrico.');return f};
+function vAnam(){
+  const a=ui.an,s=ui.anStep,N=8,inp=(k,l,t='text',x='')=>`<label for="an-${k}">${l}</label><input id="an-${k}" data-an="${k}" type="${t}" value="${esc(a[k]??'')}" ${x}>`;
+  const ta=(k,l,ph='')=>`<label for="an-${k}">${l}</label><textarea id="an-${k}" data-an="${k}" style="min-height:60px" placeholder="${esc(ph)}">${esc(a[k]??'')}</textarea>`;
+  const chips=(k,list,multi=true)=>`<div class="chips" style="margin-top:8px">${list.map(v=>{const on=multi?a[k].includes(v):a[k]===v;return `<button class="chip" aria-pressed="${on}" data-a="anChip" data-k="${k}" data-v="${esc(v)}" data-m="${multi?1:0}">${esc(v)}</button>`}).join('')}</div>`;
+  const sc=(k,l)=>`<label>${l}</label><div class="scale">${[1,2,3,4,5].map(n=>`<button aria-pressed="${String(a[k])===String(n)}" data-a="anChip" data-k="${k}" data-v="${n}" data-m="0">${n}</button>`).join('')}</div>`;
+  const yn=(k,l)=>`<label>${l}</label>${chips(k,['Sim','Não'],false)}`;
+  const N_=a.name?esc(a.name.split(' ')[0]):'você';
+  const steps=[
+   ()=>`<h1>Anamnese</h1><p class="mut">Uma avaliação completa, como a de um profissional. Leva uns 10 minutos e gera um documento para o treinador montar treinos sob medida. Tudo fica só na sua conta.</p>
+     ${inp('name','Nome')}<div class="grid2"><div>${inp('age','Idade','number','inputmode="numeric"')}</div><div><label for="an-sex">Sexo</label><select id="an-sex" data-an="sex"><option></option>${['Feminino','Masculino'].map(v=>`<option ${a.sex===v?'selected':''}>${v}</option>`).join('')}</select></div>
+     <div>${inp('height','Altura (cm)','number','inputmode="numeric"')}</div><div>${inp('weight','Peso (kg)','text','inputmode="decimal"')}</div><div>${inp('waist','Cintura (cm)','text','inputmode="decimal" placeholder="opcional"')}</div><div>${inp('sitH','Horas sentado(a)/dia','number','inputmode="numeric"')}</div></div>
+     ${inp('job','Profissão / rotina de trabalho','text','placeholder="ex.: aposentado, escritório, em pé o dia todo"')}`,
+   ()=>`<h1>Prontidão para atividade física</h1><p class="mut">Questionário PAR-Q+, usado por profissionais no mundo todo. Responda com sinceridade.</p>
+     ${PARQ.map((q,i)=>`<label style="text-transform:none;letter-spacing:0;font-size:15px;color:var(--tx);margin-top:18px">${i+1}. ${q}</label><div class="chips" style="margin-top:8px">${['Sim','Não'].map(v=>`<button class="chip" aria-pressed="${a.parq[i]===v}" data-a="anParq" data-i="${i}" data-v="${v}">${v}</button>`).join('')}</div>`).join('')}
+     ${a.parq.some(x=>x==='Sim')?`<div class="tip w" style="margin-top:18px">Com pelo menos um “Sim”, o recomendado é conversar com um médico antes de aumentar a intensidade dos treinos. Caminhadas leves e exercícios simples costumam ser seguros enquanto isso.</div>`:''}`,
+   ()=>`<h1>Saúde</h1><p class="mut">Marque tudo o que se aplica.</p><h3 style="margin-top:14px">Condições de saúde</h3>${chips('cond',COND)}
+     ${inp('condOther','Outra condição','text','placeholder="opcional"')}${ta('meds','Remédios em uso','nome e para quê, ex.: losartana (pressão)')}
+     <div class="grid2"><div>${inp('bp','Pressão arterial habitual','text','placeholder="ex.: 12x8"')}</div><div>${inp('hr','Batimentos em repouso','number','inputmode="numeric" placeholder="opcional"')}</div></div>
+     ${ta('surg','Cirurgias (o quê e quando)')}${yn('smoke','Fuma?')}${chips('alcohol',['Não bebe','Socialmente','Frequentemente'],false).replace('<div class="chips"','<label>Álcool</label><div class="chips"')}
+     ${a.sex==='Feminino'?yn('preg','Está grávida ou pode estar?'):''}`,
+   ()=>`<h1>Dores e lesões</h1><h3 style="margin-top:6px">Onde sente dor hoje?</h3>${chips('painLoc',PAINLOC)}
+     ${a.painLoc.length&&!a.painLoc.includes('Nenhuma')?`<label>Intensidade da dor (0 nenhuma – 10 máxima)</label><div class="scale" style="flex-wrap:wrap">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button style="min-width:38px" aria-pressed="${String(a.painLvl)===String(n)}" data-a="anChip" data-k="painLvl" data-v="${n}" data-m="0">${n}</button>`).join('')}</div>${ta('painWhen','Quando dói? O que piora ou melhora?','ex.: joelho dói ao descer escada')}`:''}
+     ${ta('injuries','Lesões antigas','ex.: entorse no tornozelo em 2020')}`,
+   ()=>`<h1>Estilo de vida</h1><h3 style="margin-top:6px">Nível de atividade hoje</h3>${chips('act',ACT,false)}
+     <div class="grid2"><div>${inp('steps','Passos por dia (se souber)','number','inputmode="numeric"')}</div><div>${inp('sleepH','Horas de sono','text','inputmode="decimal"')}</div><div>${inp('meals','Refeições por dia','number','inputmode="numeric"')}</div><div>${inp('water','Água por dia (litros)','text','inputmode="decimal"')}</div></div>
+     ${sc('sleepQ','Qualidade do sono (1 ruim – 5 ótima)')}${sc('stress','Estresse (1 baixo – 5 alto)')}${sc('energy','Energia no dia a dia (1 baixa – 5 alta)')}`,
+   ()=>`<h1>Histórico de exercício</h1>${chips('trained',['Nunca treinou','Já treinou, parou faz tempo','Treina às vezes','Treina regularmente'],false)}
+     ${inp('stopped','Há quanto tempo está parado(a)?','text','placeholder="ex.: 5 anos"')}<h3 style="margin-top:16px">Atividades de que gosta</h3>${chips('like',ANLIKE)}${ta('dislike','Algo que não gosta ou não consegue fazer?')}`,
+   ()=>`<h1>Testes simples</h1><p class="mut">Opcionais, mas ajudam muito a definir o ponto de partida. Faça só se se sentir bem e pare se sentir dor, tontura ou falta de ar.</p>
+     ${inp('tSit','Sentar e levantar da cadeira em 30 s (repetições)','number','inputmode="numeric"')}${inp('tPush','Flexões na parede ou com joelhos, máximo (repetições)','number','inputmode="numeric"')}
+     ${inp('tPlank','Prancha com joelhos apoiados (segundos)','number','inputmode="numeric"')}${inp('tWalk','Quanto tempo caminha sem cansar muito (minutos)','number','inputmode="numeric"')}
+     ${chips('tToe',['Encosta nos pés','Chega na canela','Chega no joelho'],false).replace('<div class="chips"','<label>Sentado(a), pernas esticadas, até onde as mãos chegam?</label><div class="chips"')}`,
+   ()=>`<h1>Objetivos e rotina</h1><h3 style="margin-top:6px">O que ${N_} quer conquistar?</h3>${chips('obj',ANOBJ)}${ta('objTxt','Em suas palavras','ex.: subir escada sem cansar, brincar com os netos')}
+     <div class="grid2"><div>${inp('days','Dias por semana','number','inputmode="numeric"')}</div><div>${inp('minutes','Minutos por treino','number','inputmode="numeric"')}</div></div>
+     <h3 style="margin-top:16px">Onde vai treinar</h3>${chips('place',ANLOC)}<h3 style="margin-top:16px">Equipamentos disponíveis</h3>${chips('equip',ANEQ)}
+     ${inp('when','Melhor horário','text','placeholder="ex.: manhã"')}${ta('barriers','O que costuma atrapalhar?','ex.: falta de tempo, dor, desânimo')}${ta('motiv','O que motiva?')}${ta('notes','Mais alguma coisa que o treinador deve saber?')}
+     ${yn('medOk','Já tem liberação médica para atividade física?')}`];
+  return `<div class="wrap" style="padding-top:calc(18px + env(safe-area-inset-top))"><div class="row"><button class="btn-ghost" data-a="anClose" aria-label="Fechar">${ic('chevL','style="vertical-align:-6px"')}</button><b class="sp">Anamnese</b><span class="mut small">${s+1} de ${N}</span></div>
+    <div class="steps">${[...Array(N)].map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>${steps[s]()}
+    <div class="grid2" style="margin:24px 0 40px">${s?'<button class="btn-ghost btn-big" data-a="anBack">Voltar</button>':'<span></span>'}<button class="btn-pri btn-big" data-a="anNext">${s===N-1?'Concluir':'Continuar'}</button></div></div>`;
+}
+const anSave=()=>{put('meta',{...ui.an,id:'anamnese',date:today()})};
+function coachDoc(){
+  const a=S.meta.find(x=>x.id==='anamnese'),p=P(),L=[],t=today(),since=addDays(t,-30);
+  const v=(x,u='')=>x===''||x==null||(Array.isArray(x)&&!x.length)?'não informado':(Array.isArray(x)?x.join(', '):String(x))+u;
+  L.push('# HYPERION — Documento para o treinador','Gerado em '+fDate(t,{day:'numeric',month:'long',year:'numeric'})+'.','');
+  if(a){
+    L.push('## 1. Identificação',`- Nome: ${v(a.name)}`,`- Idade: ${v(a.age)} · Sexo: ${v(a.sex)}`,`- Altura: ${v(a.height,' cm')} · Peso: ${v(a.weight,' kg')} · Cintura: ${v(a.waist,' cm')}`,`- Trabalho/rotina: ${v(a.job)} · Horas sentado(a)/dia: ${v(a.sitH)}`,'');
+    L.push('## 2. PAR-Q+ (prontidão para atividade física)',...PARQ.map((q,i)=>`- ${q} **${a.parq[i]||'sem resposta'}**`),`- Liberação médica: ${v(a.medOk)}`,'');
+    L.push('## 3. Saúde',`- Condições: ${v(a.cond)}${a.condOther?' · '+a.condOther:''}`,`- Remédios: ${v(a.meds)}`,`- Pressão habitual: ${v(a.bp)} · FC repouso: ${v(a.hr)}`,`- Cirurgias: ${v(a.surg)}`,`- Fuma: ${v(a.smoke)} · Álcool: ${v(a.alcohol)}${a.sex==='Feminino'?' · Gestação: '+v(a.preg):''}`,'');
+    L.push('## 4. Dores e lesões',`- Dor atual: ${v(a.painLoc)}${a.painLvl!==''?' · intensidade '+a.painLvl+'/10':''}`,`- Quando dói: ${v(a.painWhen)}`,`- Lesões antigas: ${v(a.injuries)}`,'');
+    L.push('## 5. Estilo de vida',`- Nível de atividade: ${v(a.act)} · Passos/dia: ${v(a.steps)}`,`- Sono: ${v(a.sleepH,' h')}, qualidade ${v(a.sleepQ,'/5')} · estresse ${v(a.stress,'/5')} · energia ${v(a.energy,'/5')}`,`- Refeições/dia: ${v(a.meals)} · Água: ${v(a.water,' L')}`,'');
+    L.push('## 6. Histórico de exercício',`- ${v(a.trained)} · Parado(a) há: ${v(a.stopped)}`,`- Gosta de: ${v(a.like)}`,`- Não gosta / não consegue: ${v(a.dislike)}`,'');
+    L.push('## 7. Testes simples',`- Sentar e levantar em 30 s: ${v(a.tSit,' reps')}`,`- Flexões adaptadas: ${v(a.tPush,' reps')}`,`- Prancha com joelhos: ${v(a.tPlank,' s')}`,`- Caminhada sem cansar: ${v(a.tWalk,' min')}`,`- Flexibilidade (sentado): ${v(a.tToe)}`,'');
+    L.push('## 8. Objetivos e rotina',`- Objetivos: ${v(a.obj)}`,`- Nas palavras da pessoa: ${v(a.objTxt)}`,`- Disponibilidade: ${v(a.days,' dias/semana')}, ${v(a.minutes,' min por treino')}, horário: ${v(a.when)}`,`- Local: ${v(a.place)} · Equipamentos: ${v(a.equip)}`,`- Barreiras: ${v(a.barriers)} · Motivação: ${v(a.motiv)}`,`- Observações: ${v(a.notes)}`,'');
+    const f=anFlags(a);L.push('## 9. Pontos de atenção',...(f.length?f.map(x=>'- '+x):['- Nenhum sinal de alerta nas respostas.']),'');
+  }else L.push('## Anamnese','Ainda não preenchida (Perfil → Anamnese).','');
+  const ss=sessions().filter(x=>x.date>=since),st=ss.filter(x=>typ(x)==='strength'),rn=ss.filter(x=>typ(x)==='run');
+  L.push('## 10. Histórico real no app (últimos 30 dias)',`- Treinos de musculação: ${st.length} · Corridas/caminhadas: ${rn.length}`,`- Programa atual: ${p.programName||'nenhum'}${p.programStart?' (início '+fDate(p.programStart,{day:'numeric',month:'short'})+')':''}`);
+  const ex={};st.slice().reverse().forEach(x=>(x.ex||[]).forEach(e=>{const ok=e.sets.filter(y=>y.ok);if(ok.length)ex[e.n]={d:x.date,sets:ok.map(y=>(y.w?y.w+' kg × ':'')+y.r).join(', '),pain:e.pain}}));
+  const ek=Object.keys(ex);if(ek.length){L.push('- Última execução por exercício:');ek.forEach(k=>L.push(`  - ${k} (${fDate(ex[k].d,{day:'numeric',month:'short'})}): ${ex[k].sets}${ex[k].pain?' · registrou dor':''}`))}
+  rn.slice(0,6).forEach(x=>L.push(`  - ${x.name||'Corrida'} ${fDate(x.date,{day:'numeric',month:'short'})}: ${x.dist?nf(x.dist)+' km em ':''}${mmss(x.dur||0)}${x.rpe?' · esforço '+x.rpe+'/10':''}`));
+  const ci=S.checkins.filter(x=>x.date>=since);if(ci.length){const av=k=>{const n=ci.map(x=>num(x[k])).filter(Boolean);return n.length?nf(n.reduce((a,b)=>a+b,0)/n.length):'—'};L.push(`- Check-ins (${ci.length}): sono ${av('sleepH')} h · qualidade ${av('sleepQ')}/5 · energia ${av('energy')}/5 · estresse ${av('stress')}/5 · dor muscular ${av('soreness')}/5 · dor articular ${av('joint')}/5`)}
+  const w=S.body.filter(x=>num(x.weight)).sort((a,b)=>a.date<b.date?-1:1);if(w.length)L.push(`- Peso: ${w.length>1?nf(w[0].weight)+' kg ('+fDate(w[0].date,{day:'numeric',month:'short'})+') → ':''}${nf(w.at(-1).weight)} kg (${fDate(w.at(-1).date,{day:'numeric',month:'short'})})`);
+  if(!ss.length)L.push('- Ainda sem treinos registrados.');
+  L.push('','## 11. Pedido ao treinador',
+   'Com base nessa anamnese e no histórico, monte um programa individual e GRADUADO (fases com progressão de volume e intensidade), adequado ao nível atual e aos pontos de atenção. Explique o porquê de cada fase. Se houver sinais de alerta, indique o que exige liberação médica.',
+   '','No final, entregue a ficha EXATAMENTE neste formato, para eu colar no app (Treinos → Importar):','',
+   'SEGUNDA — NOME DO TREINO','1. Exercício — 3x10-12 — 60s — RIR 2','2. Exercício — 2x12 — 45s','3. Prancha — 3x30 segundos','','QUARTA — CAMINHADA','5 minutos de caminhada leve','20 minutos de caminhada moderada','5 minutos de caminhada leve','',
+   'Regras do formato: um dia por bloco (dia — nome), um exercício por linha numerada com séries x repetições, descanso em segundos e RIR opcional; para caminhada/corrida, uma etapa por linha com os minutos.');
+  return L.join('\n');
+}
+function sheetCoach(){const txt=coachDoc();openSheet(`<h2>Documento para o treinador</h2><p class="mut">Copie e cole no seu GPT. Ele traz a anamnese, os pontos de atenção, o histórico real e o pedido no formato de importação.</p>
+  <textarea id="coach-txt" readonly style="min-height:260px;font-size:12px;margin-top:12px">${esc(txt)}</textarea>
+  <div class="grid2" style="margin-top:12px"><button class="btn-pri" data-a="coachCopy">Copiar</button>${navigator.share?'<button data-a="coachShare">Compartilhar</button>':'<button class="btn-ghost" data-a="closeSheet">Fechar</button>'}</div>
+  <p class="small mut" style="margin-top:10px">Quando o treinador devolver a ficha, cole em Treinos → Importar.</p>`)}
 
 /* ================= AI ================= */
 function vAI(){
@@ -1371,6 +1475,17 @@ const A={
   restoreGo:()=>{const d=ui.restore;let n=0;KINDS.forEach(k=>(Array.isArray(d[k])?d[k]:[]).forEach(x=>{if(!x||typeof x!=='object'||!x.id)return;const cur=S[k].find(y=>y.id===x.id);if(!cur||(x.updated||0)>(cur.updated||0)){const u=x.updated;put(k,{...x});if(u){}n++}}));ui.restore=null;closeSheet();render();toast(n+' registros restaurados')},
   delSess:b=>{if(b.dataset.c){del('sessions',b.dataset.id);render()}else{b.dataset.c=1;b.textContent='Confirmar — apagar'}},
   evo:b=>{ui.evo=b.dataset.k;render()},
+
+  anOpen:()=>{ui.an=anDefaults();ui.anStep=0;ui.view='anam';closeSheet();render();scrollTo(0,0)},
+  anClose:()=>{anSave();ui.view=null;ui.an=null;render()},
+  anBack:()=>{ui.anStep=Math.max(0,ui.anStep-1);anSave();render();scrollTo(0,0)},
+  anNext:()=>{anSave();if(ui.anStep<7){ui.anStep++;render();scrollTo(0,0)}else{ui.view=null;ui.an=null;render();toast('Anamnese salva');sheetCoach()}},
+  anChip:b=>{const a=ui.an,k=b.dataset.k,v=b.dataset.v;if(b.dataset.m==='1'){const none=/^(Nenhuma|Nenhum)$/;if(none.test(v))a[k]=a[k].includes(v)?[]:[v];else{a[k]=a[k].filter(x=>!none.test(x));a[k]=a[k].includes(v)?a[k].filter(x=>x!==v):[...a[k],v]}}else a[k]=a[k]===v?'':v;render()},
+  anParq:b=>{ui.an.parq[+b.dataset.i]=b.dataset.v;render()},
+  coach:()=>sheetCoach(),
+  anDismiss:()=>{put('meta',{...P(),anDismiss:true});render()},
+  coachCopy:async()=>{const t=$('#coach-txt').value;try{await navigator.clipboard.writeText(t);toast('Copiado. Cole no seu GPT.')}catch{$('#coach-txt').select();toast('Selecione e copie o texto')}},
+  coachShare:async()=>{try{await navigator.share({title:'Anamnese — Hyperion',text:$('#coach-txt').value})}catch{}},
   obChip:b=>{const o=ui.ob,k=b.dataset.k,v=b.dataset.v;if(b.dataset.m==='1'){o[k]=o[k].includes(v)?o[k].filter(x=>x!==v):[...o[k],v]}else o[k]=/^\d+$/.test(v)&&['sleepQ','stress'].includes(k)?+v:v;render()},
   obNext:()=>{if(ui.obStep===0&&!String(ui.ob.name).trim()){toast('Como você se chama?');return}if(ui.obStep<5){ui.obStep++;render();scrollTo(0,0)}else finishOnboard()},
   obBack:()=>{ui.obStep--;render()},
@@ -1401,11 +1516,12 @@ document.addEventListener('input',e=>{
   else if(d.xn!=null&&active){active.ex[+d.xn].note=t.value;saveActive()}
   else if(d.ed&&ui.edit){if(d.ed==='name')ui.edit.name=t.value;else (ui.edit.kind==='run'?ui.edit.steps:ui.edit.ex)[+d.i][d.ed]=t.value}
   else if(d.ob&&ui.ob){ui.ob[d.ob]=t.type==='checkbox'?t.checked:t.value}
+  else if(d.an&&ui.an){ui.an[d.an]=t.value}
   else if(d.imp&&ui.imp){ui.imp.text=t.value}
   else if(t.id==='rl-dist'||t.id==='rl-time')updPace();
   else if(t.id==='cv-spd'){const s=num(t.value);$('#cv-out').textContent=s?pace(3600/s)+' /km':'— /km'}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='icon-file'&&t.files[0]){iconFromFile(t.files[0]);return}if(t.id==='evoEx'){ui.evoEx=t.value;render()}if(t.dataset.ob&&t.type==='checkbox')ui.ob[t.dataset.ob]=t.checked});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='icon-file'&&t.files[0]){iconFromFile(t.files[0]);return}if(t.dataset.an&&ui.an)ui.an[t.dataset.an]=t.value;if(t.id==='evoEx'){ui.evoEx=t.value;render()}if(t.dataset.ob&&t.type==='checkbox')ui.ob[t.dataset.ob]=t.checked});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();A[e.target.dataset.a]?.(e.target);return}if(e.key==='Enter'&&e.target.id==='aiq'){e.preventDefault();ask(e.target.value)}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!==ui.tab){ui.tab=h;render()}});
 
