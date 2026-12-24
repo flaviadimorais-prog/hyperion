@@ -363,6 +363,21 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area
 .sheet .shx{position:absolute;right:10px;top:6px;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:var(--s2);color:var(--mut);display:grid;place-items:center}
 .sheet .shx .ic{width:18px;height:18px}
 .sheet.drag{transition:none!important}
+
+/* ===== v3 — Evolução e Perfil ===== */
+.evo0 h2{font-size:22px;font-weight:700;margin:10px 0 6px}
+.evl{list-style:none;padding:0;margin:12px 0 0}.evl li{display:flex;flex-direction:column;padding:10px 0 10px 18px;border-top:1px solid var(--line);position:relative}
+.evl li::before{content:'';position:absolute;left:0;top:17px;width:8px;height:8px;border-radius:50%;background:var(--pri);opacity:.6}
+.evl b{font-weight:600;font-size:15px}.evl span{color:var(--mut);font-size:14px}
+.pg{padding:0;overflow:hidden}
+.pgh{display:flex;align-items:center;gap:14px;width:100%;background:none;border-radius:0;padding:14px 16px;min-height:68px;text-align:left}
+.pgi{width:40px;height:40px;border-radius:12px;background:var(--s2);color:var(--priText);display:grid;place-items:center;flex:none}.pgi .ic{width:20px;height:20px}
+.pgt{flex:1;min-width:0}.pgt b{display:block;font:650 16px var(--fd)}.pgt small{display:block;color:var(--mut);font-size:13px;font-weight:400;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgh>svg:last-child{width:20px;height:20px;color:var(--mut);transition:transform .2s;flex:none}
+.pg.open .pgh>svg:last-child{transform:rotate(180deg)}
+.pgb{display:none;padding:0 16px 16px}.pg.open .pgb{display:block}
+.pgb>*:first-child{margin-top:0}
+.pgb .grid2>button{white-space:normal;line-height:1.2}
 .icopt{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--tx2);font-size:12px;font-weight:600;min-height:0}.icopt img,.icopt .plus{width:60px;height:60px;border-radius:14px;border:2px solid transparent;object-fit:cover}.icopt .plus{display:grid;place-items:center;background:var(--s2);font-size:28px;color:var(--tx)}.icopt.on img,.icopt.on .plus{border-color:var(--pri)}.icopt.on{color:var(--tx)}
 </style>
 </head>
@@ -729,7 +744,7 @@ function render(){
   else if(ui.view==='ai')html=vAI();
   else if(ui.view==='anam'&&ui.an)html=vAnam();
   else{ui.view=null;html=`<div class="top">${LOGO}<span class="wm">HYPERION</span><div class="sp"></div>${syncHTML()}<button class="av" data-tab="perfil" aria-label="Perfil">${esc((String(p.name||'H').trim()[0]||'H').toUpperCase())}</button></div>`+({hoje:vHoje,treinos:vTreinos,evolucao:vEvo,perfil:vPerfil}[ui.tab])()}
-  $('#root').innerHTML=html;
+  $('#root').innerHTML=html;if(ui.tab==='perfil'&&!ui.view&&!active&&!run)groupPerfil();
   const navOn=p.onboarded&&!ui.view&&!ui.gate&&!ui.loading&&(CFG()||LS.get('localOnly',false))&&(LS.get('acct',null)||LS.get('localOnly',false));$('#nav').hidden=!navOn;
   $$('#nav [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===ui.tab?'page':'false'));
   requestAnimationFrame(()=>$$('[data-ring]').forEach(c=>c.style.strokeDashoffset=c.dataset.ring));
@@ -1114,7 +1129,13 @@ function vRun(){
 }
 
 /* ================= EVOLUÇÃO ================= */
-function vEvo(){
+function vEvo(){const h=vEvoRaw(),has=S.sessions.length>0,st=sessions().some(x=>typ(x)==='strength'),ru=runs().length>0;
+  const keep={HD:has,HV:st,HR:ru};let out=h.replace(/<!--(HD|HV|HR)-->([\s\S]*?)<!--E-->/g,(m,k,c)=>keep[k]?c:'');
+  if(!has)out=out.replace('<!--EMPTY-->',`<div class="card evo0"><span class="eb2">Primeiro passo</span><h2>Sua evolução começa no primeiro treino</h2><p class="mut">Assim que você registrar, aparecem aqui:</p>
+    <ul class="evl"><li><b>Carga por exercício</b><span>quanto você levanta e seus recordes</span></li><li><b>Volume semanal</b><span>o total movimentado a cada semana</span></li><li><b>Corrida</b><span>km por semana, pace e melhor 5 km</span></li><li><b>Constância</b><span>o mapa dos dias treinados</span></li></ul>
+    <button class="btn-pri btn-big" style="margin-top:16px" data-a="startSheet">${ic('play','style="width:18px;fill:currentColor"')} Registrar uma atividade</button></div>`);
+  return out.replace('<!--EMPTY-->','')}
+function vEvoRaw(){
   const per=ui.evo,t=today(),days=per==='all'?99999:+per,from=per==='all'?'0000':addDays(t,-days+1),prevFrom=per==='all'?'0000':addDays(from,-days);
   const ss=sessions().filter(s=>s.date>=from),prev=per==='all'?[]:S.sessions.filter(s=>s.date>=prevFrom&&s.date<from);
   const hours=ss.reduce((a,s)=>a+durMin(s),0)/60,actDays=new Set(ss.map(s=>s.date)).size;
@@ -1140,15 +1161,15 @@ function vEvo(){
     <div class="tile"><div class="mut">Recordes de carga</div><div class="num lime">${prs}</div><div class="mut">no período</div></div>
     <div class="tile"><div class="mut">Corrida</div><div class="num" style="color:var(--run)">${nf(km)} km</div><div class="mut">pace médio ${km?pace(rdur/km):'—'}</div></div>
   </div>
-  <div class="card"><h2>Carga por exercício</h2>${names.length?`<select id="evoEx" style="margin-top:12px" aria-label="Exercício">${names.map(n=>`<option ${n===ui.evoEx?'selected':''}>${esc(n)}</option>`).join('')}</select>
-    ${pts.length?`<div class="bars">${pts.map(p=>`<div class="bar ${p.w===mx?'hi':''}"><span class="mut">${esc(fDate(p.d))}</span><span class="t"><i style="width:${p.w/mx*100}%"></i></span><b>${nf(p.w)} kg</b></div>`).join('')}</div>
+  <!--EMPTY--><!--HD-->  <div class="card"><h2>Carga por exercício</h2>${names.length?`<select id="evoEx" style="margin-top:12px" aria-label="Exercício">${names.map(n=>`<option ${n===ui.evoEx?'selected':''}>${esc(n)}</option>`).join('')}</select>
+    ${pts.length?`<div class="bars">${pts.map(p=>`<div class="bar ${p.w===mx?'hi':''}"><span class="mut">${esc(fDate(p.d,{day:'2-digit',month:'2-digit'}))}</span><span class="t"><i style="width:${p.w/mx*100}%"></i></span><b>${nf(p.w)} kg</b></div>`).join('')}</div>
     <p class="mut small" style="margin-top:8px">Maior carga de cada treino. Em verde, o recorde.${adv&&pts.length?` 1RM estimado (Epley) mais recente: ${nf(pts.at(-1).rm)} kg — estimativa, não medida.`:''}</p>`:'<p class="mut" style="margin-top:10px">Sem registros deste exercício no período.</p>'}`:'<p class="mut" style="margin-top:8px">Finalize um treino de musculação para ver sua evolução aqui.</p>'}</div>
-  <div class="card"><h2>Volume semanal</h2><p class="mut small">carga × repetições, últimas 8 semanas</p><div class="vbars">${wv.map((x,i)=>`<div class="${i===7?'cur':''}"><span>${x.v?kg(x.v).replace(' kg',''):''}</span><i style="height:${x.v/mv*100}%"></i>${fDate(x.w,{day:'numeric',month:'numeric'})}</div>`).join('')}</div></div>
-  <div class="card"><h2>Corrida</h2><div class="grid3" style="margin-top:10px"><div><div class="num" style="font-size:22px">${isFinite(best)?pace(best):'—'}</div><div class="mut small">melhor pace</div></div><div><div class="num" style="font-size:22px">${far?nf(far,2):'—'}</div><div class="mut small">maior distância</div></div><div><div class="num" style="font-size:22px">${isFinite(five)?mmss(five):'—'}</div><div class="mut small">melhor ritmo 5 km</div></div></div>
+<!--E-->  <!--HV-->  <div class="card"><h2>Volume semanal</h2><p class="mut small">carga × repetições, últimas 8 semanas</p><div class="vbars">${wv.map((x,i)=>`<div class="${i===7?'cur':''}"><span>${x.v?kg(x.v).replace(' kg',''):''}</span><i style="height:${x.v/mv*100}%"></i>${fDate(x.w,{day:'numeric',month:'numeric'})}</div>`).join('')}</div></div>
+<!--E-->  <!--HR-->  <div class="card"><h2>Corrida</h2><div class="grid3" style="margin-top:10px"><div><div class="num" style="font-size:22px">${isFinite(best)?pace(best):'—'}</div><div class="mut small">melhor pace</div></div><div><div class="num" style="font-size:22px">${far?nf(far,2):'—'}</div><div class="mut small">maior distância</div></div><div><div class="num" style="font-size:22px">${isFinite(five)?mmss(five):'—'}</div><div class="mut small">melhor ritmo 5 km</div></div></div>
     <div class="vbars run">${wv.map((x,i)=>`<div class="${i===7?'cur':''}"><span>${x.k?nf(x.k):''}</span><i style="height:${x.k/mk*100}%;${x.k?'background:var(--run);opacity:'+(i===7?1:.55):''}"></i>${fDate(x.w,{day:'numeric',month:'numeric'})}</div>`).join('')}</div><p class="mut small" style="margin-top:6px">km por semana. “Melhor ritmo 5 km” vem de corridas de 5 km ou mais.</p></div>
-  ${bodyCard()}
-  <div class="card"><h2>Mapa de constância</h2><p class="mut small">últimas 26 semanas</p>${heatmap()}</div>
-  <div class="card"><div class="row"><h2 class="sp">Histórico</h2><span class="mut small">${ss.length} no período</span></div><div class="list" style="margin-top:6px">${ss.slice(0,60).map(histItem).join('')||'<p class="mut" style="margin-top:8px">Nada registrado no período.</p>'}</div></div>
+<!--E-->  ${bodyCard()}
+<!--E-->  <!--HD-->  <div class="card"><h2>Mapa de constância</h2><p class="mut small">últimas 26 semanas</p>${heatmap()}</div>
+<!--E-->  <!--HD-->  <div class="card"><div class="row"><h2 class="sp">Histórico</h2><span class="mut small">${ss.length} no período</span></div><div class="list" style="margin-top:6px">${ss.slice(0,60).map(histItem).join('')||'<p class="mut" style="margin-top:8px">Nada registrado no período.</p>'}</div></div><!--E-->
   </div>`;
 }
 function histItem(s){
@@ -1195,6 +1216,18 @@ function achievements(){
   const gap=(()=>{const d=[...new Set(ss.map(s=>s.date))].sort();for(let i=1;i<d.length;i++)if((pd(d[i])-pd(d[i-1]))/864e5>=14)return true;return false})();
   return [['Primeiro treino',n>=1],['10 treinos',n>=10],['50 treinos',n>=50],['100 treinos',n>=100],['Primeiros 5 km',fiveK],['4 semanas cumpridas',st>=4],['Novo recorde',anyPR],['Retorno após pausa',gap],['Meta alcançada',S.goals.some(g=>g.done)]];
 }
+/* Perfil em grupos que abrem e fecham: cada cartão cujo título é o primeiro elemento vira um grupo.
+   Funciona também com os cartões que a versão instalável acrescenta (Ícone, Conta, Convidar). */
+const PG_IC={'Conquistas':'trophy','Preferências':'help','Anamnese e treinador':'heart','Ícone do app':'spark','Conta':'user','Convidar ou abrir no celular':'copy','Seus dados':'scale'};
+function groupPerfil(){ui.pg=ui.pg||{};
+  $$('#root .wrap > .card').forEach(c=>{const h=c.firstElementChild;if(!h||h.tagName!=='H2')return;const k=h.textContent.trim();
+    let sub='';const nx=h.nextElementSibling;if(nx&&nx.tagName==='P'&&nx.classList.contains('mut')){sub=nx.textContent.trim();nx.remove()}
+    if(k==='Conquistas'){const n=c.querySelectorAll('.ach .on').length,t=c.querySelectorAll('.ach>div').length;sub=n+' de '+t+' desbloqueadas'}
+    if(k==='Preferências'){const b=c.querySelector('b');sub=b?b.textContent:''}
+    const body=document.createElement('div');body.className='pgb';while(h.nextSibling)body.appendChild(h.nextSibling);
+    const btn=document.createElement('button');btn.className='pgh';btn.dataset.a='pgToggle';btn.dataset.k=k;btn.setAttribute('aria-expanded',ui.pg[k]?'true':'false');
+    btn.innerHTML=`<span class="pgi">${ic(PG_IC[k]||'more')}</span><span class="pgt"><b>${esc(k)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${ic('down','class="pgc"')}`;
+    h.replaceWith(btn);c.appendChild(body);c.classList.add('pg');if(ui.pg[k])c.classList.add('open')})}
 function vPerfil(){
   const p=P(),ach=achievements(),goals=S.goals.filter(g=>!g.archived);
   const xp=S.sessions.length*100+S.checkins.length*10+S.body.length*10,lvl=Math.floor(xp/1000)+1;
@@ -1551,6 +1584,7 @@ const A={
     RUNS.forEach((t,k)=>{const r=put('routines',{id:uid(),ts:Date.now()+10+k,name:t.name,kind:'run',steps:t.steps.map(s=>({...s}))});ids[t.name]=r.id});
     const p=P();put('meta',{...p,week:{1:'r:'+ids['Upper A'],2:'r:'+ids['Lower A'],3:'r:'+ids['Corrida leve'],4:'r:'+ids['Upper B'],5:'r:'+ids['Lower B'],6:'r:'+ids['Intervalado 6×(2+1)'],0:'rest'},programStart:monday(today()),programWeeks:4,programName:'Ciclo 1 — Upper/Lower + corrida'});
     toast('Programa criado — edite quando quiser');render()},
+  pgToggle:b=>{ui.pg=ui.pg||{};const k=b.dataset.k,c=b.closest('.pg');ui.pg[k]=!ui.pg[k];c.classList.toggle('open',ui.pg[k]);b.setAttribute('aria-expanded',ui.pg[k])},
   rToggle:b=>{ui.ropen=ui.ropen||{};ui.ropen[b.dataset.id]=!ui.ropen[b.dataset.id];render()},
   tsub:b=>{ui.tsub=b.dataset.k;if(ui.tsub==='importar'&&!ui.imp)ui.imp={text:'',parsed:null};render()},
   newRoutine:()=>{ui.tab='treinos';ui.edit={id:uid(),ts:Date.now(),name:'',ex:[{n:'',s:3,r:'10-12',rest:60,rir:'',note:''}]};closeSheet();render()},
