@@ -402,6 +402,42 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area
 .rsg b{font-size:26px}.rsg span{color:var(--mut);font-size:12px}
 .cvx{margin-top:12px}
 .grid2>.full{grid-column:1/-1}
+
+
+/* corrida — diagramação v2 */
+.rhd{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.rhd h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.rmode{display:flex;background:var(--s2);border-radius:12px;padding:3px;gap:2px}
+.rmode button{background:none;min-height:34px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mut)}
+.rmode button[aria-pressed=true]{background:var(--s1);color:var(--ink)}
+.stage2{padding:16px 16px 14px}
+.shd2{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sleft{color:var(--mut);font-size:13px;white-space:nowrap}.sleft b{font-size:20px;color:var(--ink);margin-right:2px}
+.snm{font:700 26px/1.15 var(--fd);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ssub{color:var(--mut);font-size:14px;margin-top:2px}
+.srow{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:10px;margin-top:4px;padding:12px 0 4px;border-top:1px solid var(--line)}
+.srow.rua{grid-template-columns:1fr}
+.sval{text-align:center;display:flex;flex-direction:column}.sval b{font-size:34px;line-height:1.05}.stage2.hot .sval b{color:var(--run)}.sval span{color:var(--mut);font-size:12px;margin-top:2px}
+.rnd{width:48px;height:48px;border-radius:50%;padding:0;font-size:24px;display:grid;place-items:center;background:var(--s2)}
+.rnd.sm{width:40px;height:40px;min-height:40px;font-size:20px}
+.snext{color:var(--mut);font-size:13px;margin-top:10px}
+.irow{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:14px;color:var(--mut);font-size:14px}.irow b{color:var(--ink);min-width:44px;text-align:center;font-size:16px}
+.rtc{padding:14px 14px 6px}.rtc h3{margin:0 0 4px}
+.rtr.cur{margin:0 -6px;padding:11px 6px}
+@media(max-width:360px){.snm{font-size:22px}.sval b{font-size:28px}.rmode button{padding:0 8px}}
+/* ===== fotos de evolução ===== */
+.pmonth{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pslot{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--s2);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0}
+.pslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pslot span{position:relative;font-size:12px;font-weight:600}
+.pslot:not(.add) span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:999px}
+.pslot.add{border:1.5px dashed var(--line);background:transparent;color:var(--mut)}.pslot.add .ic{width:22px;height:22px}
+.pslot.miss::after{content:'Indisponível offline';position:absolute;inset:auto 0 40% 0;text-align:center;font-size:11px;color:var(--mut)}
+.pbig{margin-top:12px;border-radius:16px;overflow:hidden;background:var(--s2)}.pbig img{display:block;width:100%;max-height:62vh;object-fit:contain}
+.pcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.pcg select{min-height:44px;font-size:14px}
+.pcmp{margin-top:8px;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--s2)}.pcmp img{width:100%;height:100%;object-fit:cover}
+.pnone{height:100%;display:grid;place-items:center;color:var(--mut);font-size:13px}
 /* ===== v3 — Evolução e Perfil ===== */
 .grid2>button{white-space:nowrap}
 .exl .r .nm{overflow:visible;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
@@ -492,13 +528,61 @@ const LOGO=`<svg viewBox="0 0 32 32" width="34" height="34" aria-label="Hyperion
 const HERO_ART=`<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#C6FF38" stroke-width="2" opacity=".55"><circle cx="100" cy="100" r="88" stroke-dasharray="2 8"/><circle cx="100" cy="100" r="62" opacity=".6"/></g><path d="M70 55h14v90H70zM116 55h14v90h-14z" fill="#C6FF38" opacity=".14"/><path d="M84 108l32-22v18l-32 22z" fill="#C6FF38" opacity=".22"/></svg>`;
 
 /* ================= store ================= */
-const KINDS=['routines','sessions','body','checkins','goals','meta'];
+const KINDS=['routines','sessions','body','checkins','goals','meta','photos'];
 const S={};KINDS.forEach(k=>S[k]=LS.get(k,[]));
 let db=null,base=null,pending=LS.get('pending',[]),syncState='local';
 const P=()=>S.meta.find(x=>x.id==='profile')||{};
 const setSync=st=>{syncState=st;const e=$('#sync');if(e)e.outerHTML=syncHTML()};
 const syncHTML=()=>{const n=pending.length,off=!navigator.onLine;const m=off?['pend','Offline · salvo no aparelho'+(n?' ('+n+')':'')]:({ok:['ok','Sincronizado'],pend:['pend','Aguardando internet'+(n?' ('+n+')':'')],err:['pend','Salvo no aparelho · vou tentar de novo'],local:['','Salvo neste aparelho'],busy:['pend','Sincronizando…']}[syncState]||['','']);return `<span class="sync ${m[0]}" id="sync" title="${m[1]}"><i></i><em>${m[1]}</em></span>`};
 function addPending(kind,id,op){pending=pending.filter(p=>!(p[0]===kind&&p[1]===id));pending.push([kind,id,op]);LS.set('pending',pending)}
+/* ================= FOTOS DE EVOLUÇÃO =================
+   A imagem fica no aparelho (IndexedDB) e, no app instalado, num cofre privado do Supabase (Storage),
+   numa pasta com o id da conta: só a própria conta lê. Aqui só guardamos os dados da foto (mês, pose, caminho). */
+const POSES=[['frente','Frente'],['perfil','Perfil'],['costas','Costas']];
+const PHOTO={avail:false,cloud:()=>false,up:async()=>null,down:async()=>null,rm:async()=>{}};PHOTO.avail=true;PHOTO.cloud=()=>!!(sb&&session&&navigator.onLine!==false);
+PHOTO.up=async(id,blob)=>{try{const path=session.user.id+'/'+id+'.jpg';const {error}=await sb.storage.from('progress-photos').upload(path,blob,{contentType:'image/jpeg',upsert:true});if(error){lastErr='Fotos: '+error.message;return null}return path}catch(e){return null}};
+PHOTO.down=async path=>{try{const {data,error}=await sb.storage.from('progress-photos').download(path);return error?null:data}catch(e){return null}};
+PHOTO.rm=async path=>{try{await sb.storage.from('progress-photos').remove([path])}catch(e){}};
+addEventListener('online',()=>setTimeout(photoUploadPending,1500));setInterval(()=>{if(S.photos.some(x=>!x.path))photoUploadPending()},30000);
+const pdb=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no('sem idb');const r=indexedDB.open('hyperion-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function pget(id){try{const d=await pdb();return await new Promise(ok=>{const q=d.transaction('img').objectStore('img').get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch{return null}}
+async function pset(id,b){try{const d=await pdb();await new Promise(ok=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(b,id);t.oncomplete=ok;t.onerror=ok})}catch{}}
+async function pdelLocal(id){try{const d=await pdb();await new Promise(ok=>{const t=d.transaction('img','readwrite');t.objectStore('img').delete(id);t.oncomplete=ok;t.onerror=ok})}catch{}}
+async function photoWipe(){try{const d=await pdb();await new Promise(ok=>{const t=d.transaction('img','readwrite');t.objectStore('img').clear();t.oncomplete=ok;t.onerror=ok})}catch{}purls.forEach(u=>URL.revokeObjectURL(u));purls.clear()}
+const purls=new Map();
+async function shrink(file){const max=1280;let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
+  const w=bmp.width,h=bmp.height,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))}
+async function photoBlob(ph){let b=await pget(ph.id);if(!b&&ph.path&&PHOTO.cloud()){b=await PHOTO.down(ph.path);if(b)await pset(ph.id,b)}return b}
+async function hydratePhotos(root=document){for(const im of root.querySelectorAll('img[data-pid]')){const id=im.dataset.pid;if(im.dataset.ok===id)continue;let u=purls.get(id);
+  if(!u){const ph=S.photos.find(x=>x.id===id);if(!ph)continue;const b=await photoBlob(ph);if(!b){im.closest('.pslot')?.classList.add('miss');continue}u=URL.createObjectURL(b);purls.set(id,u)}im.src=u;im.dataset.ok=id}}
+let uploading=0;
+async function photoUploadPending(){if(uploading||!PHOTO.cloud())return;uploading=1;try{for(const ph of S.photos.filter(x=>!x.path)){const b=await pget(ph.id);if(!b)continue;const path=await PHOTO.up(ph.id,b);if(path)put('photos',{...ph,path})}}finally{uploading=0}}
+const monthKey=d=>(d||today()).slice(0,7);
+const monthName=m=>{const t=new Date(m+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1).replace(' de ',' ')};
+const photosOf=m=>S.photos.filter(x=>x.month===m);
+const photoAt=(m,pose)=>S.photos.filter(x=>x.month===m&&x.pose===pose).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+function photosCard(){
+  if(!PHOTO.avail)return `<div class="card"><h2>Fotos de evolução</h2><p class="mut" style="margin-top:6px">Disponível no app instalado (ícone da tela de início): as fotos ficam num cofre privado da sua conta, que só você abre.</p></div>`;
+  const cur=monthKey(),months=[...new Set([cur,...S.photos.map(x=>x.month)])].sort().reverse(),has=S.photos.length>0,curN=new Set(photosOf(cur).map(x=>x.pose)).size;
+  const slot=(m,[k,l])=>{const ph=photoAt(m,k);return ph?`<button class="pslot" data-a="photoView" data-id="${ph.id}" aria-label="${l}, ${monthName(m)}"><img data-pid="${ph.id}" alt=""><span>${l}</span></button>`
+    :`<button class="pslot add" data-a="photoAdd" data-m="${m}" data-p="${k}" aria-label="Adicionar foto: ${l}, ${monthName(m)}">${ic('plus')}<span>${l}</span></button>`};
+  return `<div class="card"><div class="row"><h2 class="sp">Fotos de evolução</h2>${new Set(S.photos.map(x=>x.month)).size>1?`<button class="btn-ghost" data-a="photoCompare">Comparar</button>`:''}</div>
+    <p class="mut small" style="margin-top:4px">${has?(curN<3?`${3-curN===1?'Falta 1 foto':'Faltam '+(3-curN)+' fotos'} de ${monthName(cur).split(' ')[0].toLowerCase()}. Mesma luz, roupa e distância a cada mês ajudam a comparar.`:'Mês completo. As próximas fotos entram em '+monthName(monthKey(addDays(cur+'-28',7))).toLowerCase()+'.'):'Uma vez por mês: frente, perfil e costas. Ficam só na sua conta, em um cofre privado.'}</p>
+    ${months.slice(0,ui.pAll?99:3).map(m=>`<div class="pmonth"><div class="row"><b class="sp">${monthName(m)}</b>${m===cur?'<span class="eb2">Este mês</span>':''}</div><div class="pgrid">${POSES.map(x=>slot(m,x)).join('')}</div></div>`).join('')}
+    ${months.length>3&&!ui.pAll?`<button class="lnk" data-a="photoAll" style="margin-top:8px">Ver todos os meses (${months.length})</button>`:''}
+    ${S.photos.some(x=>!x.path)&&PHOTO.cloud()?'<p class="mut small" style="margin-top:8px">Enviando para o cofre…</p>':S.photos.some(x=>!x.path)?'<p class="mut small" style="margin-top:8px">Salvas neste aparelho. Vão para o cofre quando você entrar na conta com internet.</p>':''}
+    <input type="file" id="photo-file" accept="image/*" hidden></div>`;
+}
+function sheetPhoto(id){const ph=S.photos.find(x=>x.id===id);if(!ph)return;const pl=POSES.find(x=>x[0]===ph.pose)?.[1]||ph.pose;
+  openSheet(`<h2>${esc(pl)} · ${monthName(ph.month)}</h2><p class="mut small">${esc(fDate(ph.date,{day:'numeric',month:'long',year:'numeric'}))}${ph.path?' · no cofre da sua conta':' · só neste aparelho por enquanto'}</p>
+    <div class="pbig"><img data-pid="${ph.id}" alt="Foto ${esc(pl)}"></div>
+    <div class="grid2" style="margin-top:14px"><button data-a="photoAdd" data-m="${ph.month}" data-p="${ph.pose}" data-close="1">Trocar foto</button><button class="btn-dan" data-a="photoDel" data-id="${ph.id}">Apagar</button></div>`);hydratePhotos($('#sheet'))}
+function sheetCompare(){const ms=[...new Set(S.photos.map(x=>x.month))].sort();const c=ui.pc||(ui.pc={a:ms[0],b:ms.at(-1),pose:'frente'});
+  const opt=v=>ms.map(m=>`<option value="${m}" ${m===v?'selected':''}>${monthName(m)}</option>`).join('');
+  const cell=m=>{const ph=photoAt(m,c.pose);return `<div class="pcmp">${ph?`<img data-pid="${ph.id}" alt="">`:`<div class="pnone">Sem foto</div>`}</div>`};
+  openSheet(`<h2>Comparar</h2><div class="seg" style="margin-top:10px">${POSES.map(([k,l])=>`<button aria-pressed="${c.pose===k}" data-a="pcPose" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="pcg"><div><select id="pc-a" aria-label="Primeiro mês">${opt(c.a)}</select>${cell(c.a)}</div><div><select id="pc-b" aria-label="Segundo mês">${opt(c.b)}</select>${cell(c.b)}</div></div>`);hydratePhotos($('#sheet'))}
 function put(kind,obj){obj.updated=Date.now();const a=S[kind],i=a.findIndex(x=>x.id===obj.id);i<0?a.push(obj):a[i]=obj;LS.set(kind,a);push(kind,obj.id,'set');return obj}
 function del(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);LS.set(kind,S[kind]);push(kind,id,'del')}
 
@@ -507,7 +591,7 @@ const EMBED={url:'https://fwdrfhitfbcwtuczcvsr.supabase.co',key:"sb_publishable_
 const CFG=()=>LS.get('sb',null)||(EMBED.key?EMBED:null);
 const EMBEDDED=()=>!!EMBED.key;
 /* Cada celular guarda os dados de UMA conta. Se outra pessoa entrar, o aparelho é limpo antes. */
-function wipeLocal(){KINDS.forEach(k=>{S[k]=[];LS.set(k,[])});pending=[];LS.set('pending',[]);['active','run','rest'].forEach(k=>LS.set(k,null));active=null;run=null;
+function wipeLocal(){photoWipe();KINDS.forEach(k=>{S[k]=[];LS.set(k,[])});pending=[];LS.set('pending',[]);['active','run','rest'].forEach(k=>LS.set(k,null));active=null;run=null;
   Object.keys(localStorage).filter(k=>/^treino\.(seeded|pull)\./.test(k)).forEach(k=>localStorage.removeItem(k));ui.ob=null;ui.obStep=0;ui.an=null;ui.anStep=0;ui.view=null;ui.tab='hoje'}
 function claimDevice(id){const own=LS.get('owner',null);if(own&&own!==id)wipeLocal();if(own!==id)LS.set('owner',id)}
 let sb=null,session=null,lastErr='',flushing=0,syncing=0,flushT=null;
@@ -796,7 +880,7 @@ function render(){
   else if(ui.view==='ai')html=vAI();
   else if(ui.view==='anam'&&ui.an)html=vAnam();
   else{ui.view=null;html=`<div class="top">${LOGO}<span class="wm">HYPERION</span><div class="sp"></div>${syncHTML()}<button class="av" data-tab="perfil" aria-label="Perfil">${esc((String(p.name||'H').trim()[0]||'H').toUpperCase())}</button></div>`+({hoje:vHoje,treinos:vTreinos,evolucao:vEvo,perfil:vPerfil}[ui.tab])()}
-  $('#root').innerHTML=html;if(ui.tab==='perfil'&&!ui.view&&!active&&!run)groupPerfil();
+  $('#root').innerHTML=html;if($('#root img[data-pid]'))hydratePhotos();if(ui.tab==='perfil'&&!ui.view&&!active&&!run)groupPerfil();
   const navOn=p.onboarded&&!ui.view&&!ui.gate&&!ui.loading&&(CFG()||LS.get('localOnly',false))&&(LS.get('acct',null)||LS.get('localOnly',false));$('#nav').hidden=!navOn;
   $$('#nav [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===ui.tab?'page':'false'));
   requestAnimationFrame(()=>$$('[data-ring]').forEach(c=>c.style.strokeDashoffset=c.dataset.ring));
@@ -1160,28 +1244,34 @@ function tickRun(){
   if(ui.view!=='corrida')return;
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
   set('r-time',mmss(t));set('r-dist',nf(run.dist,2));set('r-avg',run.dist>0.01?pace(t/run.dist):'—');
-  if(st){set('r-stage',st.s.t);set('r-left',mmss(st.left));const nx=run.steps[st.i+1];set('r-next',nx?'Depois: '+nx.t+(nx.v?' · '+vTxt(nx.v):'')+' · '+nf(nx.min)+' min':'Último bloco');
+  if(st){set('r-stage',stName(st.s.t).m);set('r-left',mmss(st.left));const nx=run.steps[st.i+1];set('r-next',nx?'Depois: '+nx.t+(nx.v?' · '+vTxt(nx.v):'')+' · '+nf(nx.min)+' min':'Último bloco');
     const d=num(st.s.min)*60,b=document.getElementById('r-bar');if(b&&d)b.style.width=Math.min(100,(d-st.left)/d*100)+'%'}
   else if(run.steps.length){set('r-stage','Blocos concluídos');set('r-left','');set('r-next','Continue livre ou encerre')}
 }
+const stName=t=>{const [m,...r]=String(t||'').split(' · ');return {m,sub:r.join(' · ')}};
 function vRun(){
   const r=run,tm=r.mode==='esteira',t=runElapsed(),st=r.steps.length?stageAt(t):null,ci=st?st.i:(r.steps.length?r.steps.length:-1);
-  const nx=st?r.steps[st.i+1]:null,d=st?num(st.s.min)*60:0;
-  return `<div class="wrap runv"><div class="rhd"><button class="wmin" data-a="minimize" aria-label="Minimizar">${ic('down')}</button><h2 class="sp">${esc(r.name)}</h2>
-    <div class="seg sm"><button aria-pressed="${!tm}" data-a="runMode" data-m="rua">Rua</button><button aria-pressed="${tm}" data-a="runMode" data-m="esteira">Esteira</button></div></div>
+  const nx=st?r.steps[st.i+1]:null,d=st?num(st.s.min)*60:0,nm=st?stName(st.s.t):null,hot=st&&isHot(st.s.t);
+  const target=st&&st.s.v?String(st.s.v):'';
+  const spdRow=tm?`<div class="srow"><button class="rnd" data-a="spd" data-v="-0.5" aria-label="Diminuir velocidade">−</button><div class="sval"><b class="num">${nf(r.speed)}</b><span>km/h na esteira${target&&vNum(target)!==r.speed?' · meta '+esc(target):''}</span></div><button class="rnd" data-a="spd" data-v="0.5" aria-label="Aumentar velocidade">+</button></div>`
+    :target?`<div class="srow rua"><div class="sval"><b class="num">${esc(target)}</b><span>km/h · ritmo sugerido</span></div></div>`:'';
+  return `<div class="wrap runv"><div class="rhd"><button class="wmin" data-a="minimize" aria-label="Minimizar">${ic('down')}</button><h2>${esc(r.name)}</h2>
+    <div class="rmode" role="group" aria-label="Local"><button aria-pressed="${!tm}" data-a="runMode" data-m="rua">Rua</button><button aria-pressed="${tm}" data-a="runMode" data-m="esteira">Esteira</button></div></div>
     <div class="runbig" id="r-time">${mmss(t)}</div><p class="rlab">${r.pauseAt?'Pausado':'Tempo total'}</p>
     <div class="runstats"><div><b class="num" style="color:var(--run)" id="r-dist">${nf(r.dist,2)}</b><span>km</span></div>
       <div><b class="num" id="r-avg">${r.dist>0.01?pace(t/r.dist):'—'}</b><span>pace médio</span></div>
       <div><b class="num">${tm&&r.speed?pace(3600/r.speed):'—'}</b><span>pace atual</span></div></div>
-    ${r.steps.length?`<div class="stage2 ${st&&isHot(st.s.t)?'hot':''}"><div class="row"><span class="eb2">${st?'Bloco '+(st.i+1)+' de '+r.steps.length:'Concluído'}</span><span class="sp"></span><b class="num" id="r-left">${st?mmss(st.left):''}</b></div>
-      <div class="row" style="align-items:flex-end;margin-top:6px"><div class="sp"><div class="snm" id="r-stage">${st?esc(st.s.t):'Blocos concluídos'}</div></div>${st&&st.s.v?`<div class="sv"><b class="num">${esc(String(st.s.v))}</b><span>km/h</span></div>`:''}</div>
+    ${r.steps.length?`<div class="stage2 ${hot?'hot':''}">
+      <div class="shd2"><span class="eb2">${st?'Bloco '+(st.i+1)+' de '+r.steps.length:'Treino concluído'}</span>${st?`<span class="sleft"><b class="num" id="r-left">${mmss(st.left)}</b> restantes</span>`:''}</div>
+      <div class="snm" id="r-stage">${st?esc(nm.m):'Blocos concluídos'}</div>${st&&nm.sub?`<div class="ssub">${esc(nm.sub)}</div>`:''}
       <div class="sbar"><i id="r-bar" style="width:${st&&d?Math.min(100,(d-st.left)/d*100):0}%"></i></div>
-      <p class="small" id="r-next">${st?(nx?'Depois: '+esc(nx.t)+(nx.v?' · '+vTxt(nx.v):'')+' · '+nf(nx.min)+' min':'Último bloco'):'Continue livre ou encerre'}</p></div>`:''}
+      ${spdRow}
+      <p class="snext" id="r-next">${st?(nx?'Depois: '+esc(nx.t)+(nx.v?' · '+vTxt(nx.v):'')+' · '+nf(nx.min)+' min':'Último bloco'):'Continue livre ou encerre'}</p></div>`
+    :tm?`<div class="stage2">${spdRow}</div>`:''}
     <div class="grid3 rbtn"><button class="btn-big" data-a="runPause">${r.pauseAt?'Retomar':'Pausar'}</button><button class="btn-big" data-a="runLap">Volta${r.laps.length?' ('+r.laps.length+')':''}</button><button class="btn-pri btn-big" data-a="runEnd">Encerrar</button></div>
-    ${tm?`<div class="card tmc"><div class="row"><div class="sp"><div class="mut small">Velocidade da esteira</div><div class="num" style="font-size:28px">${nf(r.speed)} <small class="mut" style="font-size:15px">km/h</small></div></div><button class="rnd" data-a="spd" data-v="-0.5" aria-label="Diminuir">−</button><button class="rnd" data-a="spd" data-v="0.5" aria-label="Aumentar">+</button></div>
-      <div class="row" style="margin-top:10px"><span class="mut small sp">Inclinação</span><button class="rnd" data-a="incl" data-v="-0.5" aria-label="Diminuir inclinação">−</button><b style="min-width:44px;text-align:center">${nf(r.incl)}%</b><button class="rnd" data-a="incl" data-v="0.5" aria-label="Aumentar inclinação">+</button></div>
-      ${r.steps.some(x=>x.v)?'<p class="mut small" style="margin-top:10px">A velocidade muda sozinha a cada bloco. Ajuste se a sua esteira estiver diferente: a distância usa o que estiver aqui.</p>':''}</div>`:''}
-    ${r.steps.length?`<div class="card" style="padding:8px 14px"><h3 style="margin:8px 0 2px">Seu treino</h3>${runTable(r.steps,ci,'r-tab')}</div>`:''}
+    ${tm?`<div class="irow"><span>Inclinação</span><button class="rnd sm" data-a="incl" data-v="-0.5" aria-label="Diminuir inclinação">−</button><b>${nf(r.incl)}%</b><button class="rnd sm" data-a="incl" data-v="0.5" aria-label="Aumentar inclinação">+</button></div>`:''}
+    ${tm&&r.steps.some(x=>x.v)?'<p class="mut small" style="text-align:center;margin-top:8px">A velocidade muda sozinha a cada bloco.</p>':''}
+    ${r.steps.length?`<div class="card rtc"><h3>Seu treino</h3>${runTable(r.steps,ci,'r-tab')}</div>`:''}
     ${!tm?'<p class="mut small" style="margin-top:14px;text-align:center">Na rua, informe a distância do seu relógio ou app ao encerrar.</p>':''}
     ${r.laps.length?`<div class="card">${r.laps.map((l,i)=>`<div class="row small"><span class="sp">Volta ${i+1}</span><span>${mmss(l.t-(i?r.laps[i-1].t:0))}</span>${tm?`<span class="mut">${nf(l.d-(i?r.laps[i-1].d:0),2)} km</span>`:''}</div>`).join('')}</div>`:''}
     <button class="lnk dang" style="display:block;width:100%;text-align:center;margin:18px 0 30px" data-a="runDiscard">Descartar corrida</button></div>`;
@@ -1227,6 +1317,7 @@ function vEvoRaw(){
 <!--E-->  <!--HR-->  <div class="card"><h2>Corrida</h2><div class="grid3" style="margin-top:10px"><div><div class="num" style="font-size:22px">${isFinite(best)?pace(best):'—'}</div><div class="mut small">melhor pace</div></div><div><div class="num" style="font-size:22px">${far?nf(far,2):'—'}</div><div class="mut small">maior distância</div></div><div><div class="num" style="font-size:22px">${isFinite(five)?mmss(five):'—'}</div><div class="mut small">melhor ritmo 5 km</div></div></div>
     <div class="vbars run">${wv.map((x,i)=>`<div class="${i===7?'cur':''}"><span>${x.k?nf(x.k):''}</span><i style="height:${x.k/mk*100}%;${x.k?'background:var(--run);opacity:'+(i===7?1:.55):''}"></i>${fDate(x.w,{day:'numeric',month:'numeric'})}</div>`).join('')}</div><p class="mut small" style="margin-top:6px">km por semana. “Melhor ritmo 5 km” vem de corridas de 5 km ou mais.</p></div>
 <!--E-->  ${bodyCard()}
+  ${photosCard()}
 <!--E-->  <!--HD-->  <div class="card"><h2>Mapa de constância</h2><p class="mut small">últimas 26 semanas</p>${heatmap()}</div>
 <!--E-->  <!--HD-->  <div class="card"><div class="row"><h2 class="sp">Histórico</h2><span class="mut small">${ss.length} no período</span></div><div class="list" style="margin-top:6px">${ss.slice(0,60).map(histItem).join('')||'<p class="mut" style="margin-top:8px">Nada registrado no período.</p>'}</div></div><!--E-->
   </div>`;
@@ -1649,6 +1740,10 @@ const A={
     RUNS.forEach((t,k)=>{const r=put('routines',{id:uid(),ts:Date.now()+10+k,name:t.name,kind:'run',steps:t.steps.map(s=>({...s}))});ids[t.name]=r.id});
     const p=P();put('meta',{...p,week:{1:'r:'+ids['Upper A'],2:'r:'+ids['Lower A'],3:'r:'+ids['Corrida leve'],4:'r:'+ids['Upper B'],5:'r:'+ids['Lower B'],6:'r:'+ids['Intervalado 6×(2+1)'],0:'rest'},programStart:monday(today()),programWeeks:4,programName:'Ciclo 1 — Upper/Lower + corrida'});
     toast('Programa criado — edite quando quiser');render()},
+  photoAdd:b=>{ui.pNew={m:b.dataset.m,p:b.dataset.p};const f=$('#photo-file');if(f){f.value='';f.click()}},
+  photoView:b=>sheetPhoto(b.dataset.id),photoAll:()=>{ui.pAll=1;render()},photoCompare:()=>{ui.pc=null;sheetCompare()},pcPose:b=>{ui.pc.pose=b.dataset.k;sheetCompare()},
+  photoDel:async b=>{const ph=S.photos.find(x=>x.id===b.dataset.id);if(!ph||!confirm('Apagar esta foto? Ela sai deste aparelho e do cofre da sua conta.'))return;
+    if(ph.path&&PHOTO.cloud())await PHOTO.rm(ph.path);await pdelLocal(ph.id);const u=purls.get(ph.id);if(u){URL.revokeObjectURL(u);purls.delete(ph.id)}del('photos',ph.id);closeSheet();render();toast('Foto apagada')},
   pgToggle:b=>{ui.pg=ui.pg||{};const k=b.dataset.k,c=b.closest('.pg');ui.pg[k]=!ui.pg[k];c.classList.toggle('open',ui.pg[k]);b.setAttribute('aria-expanded',ui.pg[k])},
   rToggle:b=>{ui.ropen=ui.ropen||{};ui.ropen[b.dataset.id]=!ui.ropen[b.dataset.id];render()},
   tsub:b=>{ui.tsub=b.dataset.k;if(ui.tsub==='importar'&&!ui.imp)ui.imp={text:'',parsed:null};render()},
@@ -1818,6 +1913,10 @@ document.addEventListener('input',e=>{
   else if(d.an&&ui.an){ui.an[d.an]=t.value}
   else if(d.imp&&ui.imp){ui.imp.text=t.value}
   else if(t.id==='rl-dist'||t.id==='rl-time')updPace();
+  else if(t.id==='photo-file'&&t.files&&t.files[0]&&ui.pNew){const f=t.files[0],{m,p}=ui.pNew;ui.pNew=null;toast('Salvando foto…');
+    (async()=>{try{const b=await shrink(f);const old=photoAt(m,p);const id=uid();await pset(id,b);put('photos',{id,month:m,pose:p,date:m===monthKey()?today():m+'-15',path:null});
+      if(old){if(old.path&&PHOTO.cloud())PHOTO.rm(old.path);pdelLocal(old.id);del('photos',old.id)}render();toast('Foto salva');await photoUploadPending();render()}catch(e){toast('Não foi possível ler essa imagem')}})()}
+  else if(t.id==='pc-a'||t.id==='pc-b'){ui.pc[t.id==='pc-a'?'a':'b']=t.value;sheetCompare()}
   else if(t.id==='cv-spd'){const s=num(t.value);$('#cv-out').textContent=s?pace(3600/s)+' /km':'— /km'}
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='icon-file'&&t.files[0]){iconFromFile(t.files[0]);return}if(t.dataset.an&&ui.an)ui.an[t.dataset.an]=t.value;if(t.id==='evoEx'){ui.evoEx=t.value;render()}if(t.dataset.ob&&t.type==='checkbox')ui.ob[t.dataset.ob]=t.checked});
