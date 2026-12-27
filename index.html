@@ -492,6 +492,8 @@ input[type=date]{max-width:100%;box-sizing:border-box;height:52px;line-height:no
 .xpt>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}.xpt>div:first-child{border-top:0;margin-top:6px}.xpt b{color:var(--pri);white-space:nowrap;text-align:right}.xpt span{min-width:0}
 .xpl>div{display:flex;align-items:center;gap:12px;padding:8px 0}.xpl .lvn{width:30px;height:30px;font-size:14px;background:var(--s2);color:var(--mut)}.xpl .done .lvn{background:rgba(196,255,57,.14);color:var(--pri)}.xpl .cur .lvn{background:var(--pri);color:var(--priInk)}.xpl .cur .sp{font-weight:700}
 
+/* ===== evolução em abas ===== */
+.seg.evt{margin-top:4px}.seg.evt button{font-weight:700}.seg-sm{margin-top:14px}.seg-sm button{min-height:40px;font-size:13px}
 /* ===== conquistas ===== */
 .mhero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mhero>div{background:var(--s2);border-radius:14px;padding:12px 8px;text-align:center}.mhero b{font-size:24px;display:block}.mhero span{color:var(--mut);font-size:12px}
 .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
@@ -1400,12 +1402,7 @@ function vRun(){
 }
 
 /* ================= EVOLUÇÃO ================= */
-function vEvo(){const h=vEvoRaw(),has=S.sessions.length>0,st=sessions().some(x=>typ(x)==='strength'),ru=runs().length>0;
-  const keep={HD:has,HV:st,HR:ru};let out=h.replace(/<!--(HD|HV|HR)-->([\s\S]*?)<!--E-->/g,(m,k,c)=>keep[k]?c:'');
-  if(!has)out=out.replace('<!--EMPTY-->',`<div class="card evo0"><span class="eb2">Primeiro passo</span><h2>Sua evolução começa no primeiro treino</h2><p class="mut">Assim que você registrar, aparecem aqui:</p>
-    <ul class="evl"><li><b>Carga por exercício</b><span>quanto você levanta e seus recordes</span></li><li><b>Volume semanal</b><span>o total movimentado a cada semana</span></li><li><b>Corrida</b><span>km por semana, pace e melhor 5 km</span></li><li><b>Constância</b><span>o mapa dos dias treinados</span></li></ul>
-    <button class="btn-pri btn-big" style="margin-top:16px" data-a="startSheet">${ic('play','style="width:18px;fill:currentColor"')} Registrar uma atividade</button></div>`);
-  return out.replace('<!--EMPTY-->','')}
+function vEvo(){return vEvoRaw()}
 function vEvoRaw(){
   const per=ui.evo,t=today(),days=per==='all'?99999:+per,from=per==='all'?'0000':addDays(t,-days+1),prevFrom=per==='all'?'0000':addDays(from,-days);
   const ss=sessions().filter(s=>s.date>=from),prev=per==='all'?[]:S.sessions.filter(s=>s.date>=prevFrom&&s.date<from);
@@ -1425,24 +1422,44 @@ function vEvoRaw(){
   const best=rn.reduce((m,s)=>Math.min(m,s.dur/num(s.dist)),Infinity),far=rn.reduce((m,s)=>Math.max(m,num(s.dist)),0);
   const five=runs().filter(s=>num(s.dist)>=4.95).reduce((m,s)=>Math.min(m,s.dur/num(s.dist)*5),Infinity);
   const delta=prev.length||per!=='all'?ss.length-prev.length:null;
-  return `<div class="wrap"><div class="ph"><h1>Evolução</h1><p>Tudo calculado só com o que você registrou.</p></div><div class="seg">${segs}</div>
-  <div class="grid2" style="margin-top:14px">
-    <div class="tile"><div class="mut">Atividades</div><div class="num">${ss.length}</div><div class="mut">${delta==null?'':(delta>=0?'+':'')+delta+' vs período anterior'}</div></div>
-    <div class="tile"><div class="mut">Horas ativas</div><div class="num">${nf(hours)}</div><div class="mut">${actDays} ${actDays===1?'dia ativo':'dias ativos'}</div></div>
-    <div class="tile"><div class="mut">Recordes de carga</div><div class="num lime">${prs}</div><div class="mut">no período</div></div>
-    <div class="tile"><div class="mut">Corrida</div><div class="num" style="color:var(--run)">${nf(km)} km</div><div class="mut">pace médio ${km?pace(rdur/km):'—'}</div></div>
-  </div>
-  <!--EMPTY--><!--HD-->  <div class="card"><h2>Carga por exercício</h2>${names.length?`<select id="evoEx" style="margin-top:12px" aria-label="Exercício">${names.map(n=>`<option ${n===ui.evoEx?'selected':''}>${esc(n)}</option>`).join('')}</select>
-    ${pts.length?`<div class="bars">${pts.map(p=>`<div class="bar ${p.w===mx?'hi':''}"><span class="mut">${esc(fDate(p.d,{day:'2-digit',month:'2-digit'}))}</span><span class="t"><i style="width:${p.w/mx*100}%"></i></span><b>${nf(p.w)} kg</b></div>`).join('')}</div>
-    <p class="mut small" style="margin-top:8px">Maior carga de cada treino. Em verde, o recorde.${adv&&pts.length?` 1RM estimado (Epley) mais recente: ${nf(pts.at(-1).rm)} kg — estimativa, não medida.`:''}</p>`:'<p class="mut" style="margin-top:10px">Sem registros deste exercício no período.</p>'}`:'<p class="mut" style="margin-top:8px">Finalize um treino de musculação para ver sua evolução aqui.</p>'}</div>
-<!--E-->  <!--HV-->  <div class="card"><h2>Volume semanal</h2><p class="mut small">carga × repetições, últimas 8 semanas</p><div class="vbars">${wv.map((x,i)=>`<div class="${i===7?'cur':''}"><span>${x.v?kg(x.v).replace(' kg',''):''}</span><i style="height:${x.v/mv*100}%"></i>${fDate(x.w,{day:'numeric',month:'numeric'})}</div>`).join('')}</div></div>
-<!--E-->  <!--HR-->  <div class="card"><h2>Corrida</h2><div class="grid3" style="margin-top:10px"><div><div class="num" style="font-size:22px">${isFinite(best)?pace(best):'—'}</div><div class="mut small">melhor pace</div></div><div><div class="num" style="font-size:22px">${far?nf(far,2):'—'}</div><div class="mut small">maior distância</div></div><div><div class="num" style="font-size:22px">${isFinite(five)?mmss(five):'—'}</div><div class="mut small">melhor ritmo 5 km</div></div></div>
-    <div class="vbars run">${wv.map((x,i)=>`<div class="${i===7?'cur':''}"><span>${x.k?nf(x.k):''}</span><i style="height:${x.k/mk*100}%;${x.k?'background:var(--run);opacity:'+(i===7?1:.55):''}"></i>${fDate(x.w,{day:'numeric',month:'numeric'})}</div>`).join('')}</div><p class="mut small" style="margin-top:6px">km por semana. “Melhor ritmo 5 km” vem de corridas de 5 km ou mais.</p></div>
-<!--E-->  ${bodyCard()}
-  ${photosCard()}
-<!--E-->  <!--HD-->  <div class="card"><h2>Mapa de constância</h2><p class="mut small">últimas 26 semanas</p>${heatmap()}</div>
-<!--E-->  <!--HD-->  <div class="card"><div class="row"><h2 class="sp">Histórico</h2><span class="mut small">${ss.length} no período</span></div><div class="list" style="margin-top:6px">${ss.slice(0,60).map(histItem).join('')||'<p class="mut" style="margin-top:8px">Nada registrado no período.</p>'}</div></div><!--E-->
-  </div>`;
+  const dash=(v,f=x=>x)=>v?f(v):'—',tab=ui.evt||'resumo',has=S.sessions.length>0,anyStr=sessions().some(x=>typ(x)==='strength'),anyRun=runs().length>0;
+  const tabs=[['resumo','Resumo'],['forca','Força'],['corrida','Corrida'],['corpo','Corpo']].map(([k,l])=>`<button aria-pressed="${tab===k}" data-a="evt" data-k="${k}">${l}</button>`).join('');
+  const empty=(t,d,btn,act)=>`<div class="card evo0"><h2>${t}</h2><p class="mut">${d}</p><button class="btn-pri btn-big" style="margin-top:14px" data-a="${act}">${btn}</button></div>`;
+  const period=`<div class="seg seg-sm">${segs}</div>`;
+  let body='';
+  if(tab==='resumo'){
+    body=!has?`<div class="card evo0"><span class="eb2">Primeiro passo</span><h2>Sua evolução começa no primeiro treino</h2><p class="mut">Assim que você registrar, aparecem aqui:</p>
+      <ul class="evl"><li><b>Força</b><span>carga por exercício, volume e recordes</span></li><li><b>Corrida</b><span>km por semana, pace e melhor 5 km</span></li><li><b>Corpo</b><span>peso, medidas e fotos do mês</span></li><li><b>Constância</b><span>o mapa dos dias treinados</span></li></ul>
+      <button class="btn-pri btn-big" style="margin-top:16px" data-a="startSheet">${ic('play','style="width:18px;fill:currentColor"')} Registrar uma atividade</button></div>`:
+    `${period}<div class="grid2" style="margin-top:12px">
+      <div class="tile"><div class="mut">Atividades</div><div class="num">${dash(ss.length)}</div><div class="mut">${delta==null||!ss.length&&!prev.length?'&nbsp;':(delta>=0?'+':'')+delta+' vs período anterior'}</div></div>
+      <div class="tile"><div class="mut">Horas ativas</div><div class="num">${dash(hours,nf)}</div><div class="mut">${actDays?actDays+' '+(actDays===1?'dia ativo':'dias ativos'):'&nbsp;'}</div></div>
+      <div class="tile"><div class="mut">Recordes</div><div class="num lime">${dash(prs)}</div><div class="mut">de carga no período</div></div>
+      <div class="tile"><div class="mut">Corrida</div><div class="num" style="color:var(--run)">${km?nf(km)+' km':'—'}</div><div class="mut">${km?'pace '+pace(rdur/km):'&nbsp;'}</div></div></div>
+    <div class="card"><h2>Mapa de constância</h2><p class="mut small">últimas 26 semanas</p>${heatmap()}</div>
+    <div class="card"><div class="row"><h2 class="sp">Histórico</h2><span class="mut small">${ss.length} no período</span></div><div class="list" style="margin-top:6px">${ss.slice(0,60).map(histItem).join('')||'<p class="mut" style="margin-top:8px">Nada registrado no período.</p>'}</div></div>`;
+  }else if(tab==='forca'){
+    const recs=st.flatMap(x=>prsOf(x).map(r=>({...r,d:x.date}))).slice(0,8);
+    body=!anyStr?empty('Nenhum treino de musculação ainda','Finalize um treino de força para ver carga por exercício, volume semanal e recordes.','Começar um treino','startSheet'):
+    `${period}<div class="card"><h2>Carga por exercício</h2><select id="evoEx" style="margin-top:12px" aria-label="Exercício">${names.map(n=>`<option ${n===ui.evoEx?'selected':''}>${esc(n)}</option>`).join('')}</select>
+      ${pts.length?`<div class="bars">${pts.map(p=>`<div class="bar ${p.w===mx?'hi':''}"><span class="mut">${esc(fDate(p.d,{day:'2-digit',month:'2-digit'}))}</span><span class="t"><i style="width:${p.w/mx*100}%"></i></span><b>${nf(p.w)} kg</b></div>`).join('')}</div>
+      <p class="mut small" style="margin-top:8px">Maior carga de cada treino. Em verde, o recorde.${adv&&pts.length?` 1RM estimado (Epley) mais recente: ${nf(pts.at(-1).rm)} kg — estimativa, não medida.`:''}</p>`:'<p class="mut" style="margin-top:10px">Sem registros deste exercício no período.</p>'}</div>
+    <div class="card"><h2>Volume semanal</h2><p class="mut small">carga × repetições, últimas 8 semanas</p><div class="vbars">${wv.map((x,i)=>`<div class="${i===7?'cur':''}"><span>${x.v?kg(x.v).replace(' kg',''):''}</span><i style="height:${x.v/mv*100}%"></i>${fDate(x.w,{day:'numeric',month:'numeric'})}</div>`).join('')}</div></div>
+    <div class="card"><h2>Recordes recentes</h2>${recs.length?`<div class="xpt">${recs.map(r=>`<div><span>${esc(r.n)}<small class="mut"> · ${esc(fDate(r.d,{day:'numeric',month:'short'}))}</small></span><b>${nf(r.w)} kg <small class="mut" style="font-weight:500">antes ${nf(r.prev)}</small></b></div>`).join('')}</div>`:'<p class="mut" style="margin-top:6px">Nenhum recorde no período. Recordes aparecem quando você levanta mais do que já tinha levantado num exercício.</p>'}</div>`;
+  }else if(tab==='corrida'){
+    body=!anyRun?empty('Nenhuma corrida ainda','Registre uma corrida (rua ou esteira) para ver km por semana, pace e seu melhor 5 km.','Começar uma corrida','runPick'):
+    `${period}<div class="grid2" style="margin-top:12px">
+      <div class="tile"><div class="mut">Distância</div><div class="num" style="color:var(--run)">${km?nf(km)+' km':'—'}</div><div class="mut">${rn.length?rn.length+' '+(rn.length===1?'corrida':'corridas'):'&nbsp;'}</div></div>
+      <div class="tile"><div class="mut">Pace médio</div><div class="num">${km?pace(rdur/km):'—'}</div><div class="mut">min/km</div></div>
+      <div class="tile"><div class="mut">Melhor pace</div><div class="num">${isFinite(best)?pace(best):'—'}</div><div class="mut">no período</div></div>
+      <div class="tile"><div class="mut">Maior distância</div><div class="num">${far?nf(far,2):'—'}</div><div class="mut">km</div></div></div>
+    <div class="card"><h2>km por semana</h2><p class="mut small">últimas 8 semanas</p><div class="vbars run">${wv.map((x,i)=>`<div class="${i===7?'cur':''}"><span>${x.k?nf(x.k):''}</span><i style="height:${x.k/mk*100}%;${x.k?'background:var(--run);opacity:'+(i===7?1:.55):''}"></i>${fDate(x.w,{day:'numeric',month:'numeric'})}</div>`).join('')}</div></div>
+    <div class="card"><h2>Melhor 5 km</h2><div class="num" style="font-size:30px;margin-top:6px">${isFinite(five)?mmss(five):'—'}</div><p class="mut small" style="margin-top:4px">${isFinite(five)?'Ritmo de 5 km calculado de corridas de 5 km ou mais.':'Aparece quando você registrar uma corrida de 5 km ou mais.'}</p></div>
+    <div class="card"><h2>Corridas no período</h2><div class="list" style="margin-top:6px">${rn.slice(0,30).map(histItem).join('')||'<p class="mut" style="margin-top:8px">Nenhuma corrida no período.</p>'}</div></div>`;
+  }else{
+    body=`${bodyCard()}${photosCard()}`;
+  }
+  return `<div class="wrap"><div class="ph"><h1>Evolução</h1><p>Tudo calculado só com o que você registrou.</p></div><div class="seg evt">${tabs}</div>${body}</div>`;
 }
 function histItem(s){
   const t=typ(s),col=t==='run'?'var(--run)':t==='cardio'?'var(--rec)':'var(--priText)',pr=t==='strength'?prsOf(s):[];
@@ -2085,6 +2102,7 @@ const A={
   goalSave:()=>{const n=$('#g-name').value.trim();if(!n){toast('Dê um nome à meta');return}const cat=$('#g-cat').value,isP=cat==='corrida',cv=v=>isP?parseT(v)/60:num(v);
     put('goals',{id:uid(),name:n,cat,unit:isP?'min/km':$('#g-unit').value.trim()||(cat==='peso'?'kg':''),start:$('#g-start').value.trim()?cv($('#g-start').value):'',cur:'',target:cv($('#g-target').value),deadline:$('#g-dl').value,created:today(),hist:[]});closeSheet();render()},
   medal:b=>sheetMedal(b.dataset.id),celeClose:()=>{$('.cele')?.remove()},
+  evt:b=>{ui.evt=b.dataset.k;render();scrollTo(0,0)},
   pp:b=>{const k=b.dataset.k;if(k==='program'){ui.tab='treinos';ui.tsub='programa';ui.pp=null;render();scrollTo(0,0);return}if(k==='edit'){A.editProfile();return}ui.pp=k;render();scrollTo(0,0)},ppBack:()=>{ui.pp=null;render();scrollTo(0,0)},
   goalOpen:b=>{const g=S.goals.find(x=>x.id===b.dataset.id);if(g)openSheet(goalCard(g))},
   goalUpd:b=>{const g=S.goals.find(x=>x.id===b.dataset.id),raw=$('#gv-'+g.id).value.trim();if(!raw)return;const v=g.unit==='min/km'?parseT(raw)/60:num(raw);
