@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hyperion">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" id="ati" href="icons/lime-180.png"><link rel="icon" id="fav" href="icons/lime-192.png">
-<script>try{var v=JSON.parse(localStorage.getItem('treino.icon')||'null');if(v){var h=v.indexOf('data:')===0?v:'icons/'+v+'-180.png';document.getElementById('ati').href=h;document.getElementById('fav').href=h}}catch(e){}</script>
+
 <title>Hyperion</title>
 <style>
 :root{color-scheme:dark;--bg:light-dark(#f4f5f7,#050506);--s1:light-dark(#ffffff,#161719);--s2:light-dark(#eceef2,#202124);--ink:light-dark(#0d0f12,#F6F7FA);--mut:light-dark(#5d626c,#A7ABB4);--line:light-dark(#dfe2e8,#2B2D31);--pri:#C4FF39;--priInk:#090B08;--priText:light-dark(#4d7a00,#C4FF39);--run:#54ACFF;--rec:#B99EFF;--warn:#FFAD42;--dan:#FF6961;--sec:#8D99AE;--navbg:light-dark(#ffffff,#0B0B0D);--ff:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,'Segoe UI',Roboto,system-ui,sans-serif;--fd:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Segoe UI',Roboto,system-ui,sans-serif}
@@ -470,6 +470,27 @@ input[type=date]{max-width:100%;box-sizing:border-box;height:52px;line-height:no
 .hring{position:relative;width:min(72vw,280px);aspect-ratio:1;margin:28px 0 32px}.hring svg{width:100%;height:100%;transform:rotate(-90deg)}.hring circle{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
 .hring b{position:absolute;inset:0;display:grid;place-items:center;font-size:min(24vw,96px);font-weight:800}
 .hin .btn-big{width:100%}
+
+/* ===== v3 — Perfil estilo Ajustes ===== */
+.phd{display:flex;align-items:center;gap:14px;margin-top:6px}.pav{width:56px;height:56px;border-radius:18px;background:var(--pri);color:var(--priInk);display:grid;place-items:center;font:800 24px var(--fd);flex:none}
+.phd .pname{font-size:24px;margin:0}.btn-ghost.sm,.btn-pri.sm{min-height:38px;padding:0 14px;font-size:14px}
+.lvl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:14px}
+.lvl b{font-size:15px}.lvl small{display:block;color:var(--mut);font-size:12px;margin-top:6px}.lvl small em{font-style:normal;color:var(--pri)}.lvl .prog{display:block;margin-top:8px}
+.lvn{width:36px;height:36px;border-radius:12px;background:rgba(196,255,57,.14);color:var(--pri);display:grid;place-items:center;font:800 16px var(--fd);flex:none}
+.lvn.big{width:64px;height:64px;border-radius:20px;font-size:28px}
+.grow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;padding:14px 0;border-top:1px solid var(--line);border-radius:0;margin-top:10px}
+.grow+.grow{margin-top:0}.grow b{font-size:15px}.grow small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.grow .prog{display:block;margin-top:8px}
+.gpc{font:800 18px var(--fd);min-width:44px;text-align:right}.gpc.ok{color:var(--pri)}.gpc svg{width:22px;height:22px}
+.slist{background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:8px}
+.srow2{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;padding:12px 14px;min-height:62px}
+.srow2+.srow2{border-top:1px solid var(--line)}.srow2 b{font-size:15px;display:block}.srow2 small{display:block;color:var(--mut);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow2 .sp{min-width:0}.srow2 .pgi{width:34px;height:34px;border-radius:10px;background:var(--s2);display:grid;place-items:center;flex:none;color:var(--pri)}.srow2 .pgi svg{width:18px;height:18px}
+.pph{display:flex;align-items:center;gap:12px;margin:6px 0 4px}.pph h1{font-size:24px;margin:0}
+.ppc .grid2{grid-template-columns:1fr}
+.xph{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.xph b{font-size:18px}
+.xpw{margin-top:6px;background:rgba(196,255,57,.14);color:var(--pri);border-radius:12px;padding:6px 12px;font-weight:700;font-size:13px}
+.xpt>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}.xpt>div:first-child{border-top:0;margin-top:6px}.xpt b{color:var(--pri);white-space:nowrap;text-align:right}.xpt span{min-width:0}
+.xpl>div{display:flex;align-items:center;gap:12px;padding:8px 0}.xpl .lvn{width:30px;height:30px;font-size:14px;background:var(--s2);color:var(--mut)}.xpl .done .lvn{background:rgba(196,255,57,.14);color:var(--pri)}.xpl .cur .lvn{background:var(--pri);color:var(--priInk)}.xpl .cur .sp{font-weight:700}
 /* ===== fotos de evolução ===== */
 .pmonth{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -925,7 +946,7 @@ function render(){
   else if(ui.view==='ai')html=vAI();
   else if(ui.view==='anam'&&ui.an)html=vAnam();
   else{ui.view=null;html=`<div class="top">${LOGO}<span class="wm">HYPERION</span><div class="sp"></div>${syncHTML()}<button class="av" data-tab="perfil" aria-label="Perfil">${esc((String(p.name||'H').trim()[0]||'H').toUpperCase())}</button></div>`+({hoje:vHoje,treinos:vTreinos,evolucao:vEvo,perfil:vPerfil}[ui.tab])()}
-  $('#root').innerHTML=html;if($('#root img[data-pid]'))hydratePhotos();if(ui.tab==='perfil'&&!ui.view&&!active&&!run)groupPerfil();
+  $('#root').innerHTML=html;if($('#root img[data-pid]'))hydratePhotos();if(ui.tab==='perfil'&&!ui.view&&!active&&!run)perfilLists();
   const navOn=p.onboarded&&!ui.view&&!ui.gate&&!ui.loading&&(CFG()||LS.get('localOnly',false))&&(LS.get('acct',null)||LS.get('localOnly',false));$('#nav').hidden=!navOn;
   $$('#nav [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===ui.tab?'page':'false'));
   requestAnimationFrame(()=>$$('[data-ring]').forEach(c=>c.style.strokeDashoffset=c.dataset.ring));
@@ -1439,6 +1460,34 @@ function heatmap(){
 }
 
 /* ================= PERFIL ================= */
+
+/* ================= XP: placar de constância =================
+   Recompensa fazer o que foi planejado e cuidar de você — nunca treinar a mais.
+   Tudo é recalculado a partir do histórico, então nada se perde ao mudar as regras. */
+const XP_RULES=[['Treino do seu plano concluído','+100'],['Treino fora do plano','+40 · 1 por dia'],['Corrida ou cardio registrado','+60'],['Check-in do dia','+15'],['Peso ou medidas','+10 · 1 por semana'],['Fotos do mês completas','+50'],['Semana cumprida (todos os treinos planejados)','+200'],['Novo recorde','+50'],['Meta concluída','+300']];
+const XP_LV=[[0,'Base'],[500,'Ritmo'],[1200,'Constância'],[2200,'Força'],[3500,'Performance'],[5200,'Elite'],[7500,'Hyperion']];
+const XP_CAP=250;
+function xpLog(){
+  const ev=[],dayExtra={};
+  [...S.sessions].sort((a,b)=>a.start-b.start).forEach(s=>{const d=s.date||iso(new Date(s.start)),pl=planFor(d),planned=pl&&pl.startsWith('r:')&&(s.rid===pl.slice(2));
+    if(planned)ev.push({d,t:s.name||'Treino',v:100});
+    else if(typ(s)!=='strength')ev.push({d,t:s.name||'Atividade',v:60});
+    else if(!dayExtra[d]){dayExtra[d]=1;ev.push({d,t:(s.name||'Treino')+' (extra)',v:40})}
+    if(typ(s)==='strength'&&prsOf(s).length)ev.push({d,t:'Recorde · '+prsOf(s)[0].n,v:50})});
+  S.checkins.forEach(c=>ev.push({d:c.date||c.id,t:'Check-in',v:15}));
+  const bw={};S.body.forEach(b=>{const w=monday(b.date);if(!bw[w]){bw[w]=1;ev.push({d:b.date,t:'Peso e medidas',v:10})}});
+  const pm={};(S.photos||[]).forEach(x=>{(pm[x.month]=pm[x.month]||new Set()).add(x.pose)});Object.entries(pm).forEach(([m,set])=>{if(set.size>=3){const ph=S.photos.filter(x=>x.month===m).sort((a,b)=>a.date<b.date?1:-1)[0];ev.push({d:ph.date||m+'-28',t:'Fotos de '+monthName(m).split(' ')[0].toLowerCase(),v:50})}});
+  S.goals.filter(g=>g.done).forEach(g=>ev.push({d:g.doneAt||iso(new Date(g.updated||Date.now())),t:'Meta · '+g.name,v:300}));
+  const first=S.sessions.length?monday(iso(new Date(Math.min(...S.sessions.map(x=>x.start))))):null;
+  if(first)for(let w=first;w<=monday(today());w=addDays(w,7)){const st=weekStats(w);if(st.planned&&st.doneDays>=st.planned)ev.push({d:addDays(w,6)<today()?addDays(w,6):today(),t:'Semana cumprida',v:200})}
+  // teto diário
+  ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);const used={};
+  ev.forEach(e=>{const u=used[e.d]||0;e.got=Math.max(0,Math.min(e.v,XP_CAP-u));used[e.d]=u+e.got});
+  return ev;
+}
+function xpInfo(){const ev=xpLog(),total=ev.reduce((a,e)=>a+e.got,0);let i=0;while(i+1<XP_LV.length&&total>=XP_LV[i+1][0])i++;
+  const cur=XP_LV[i],nx=XP_LV[i+1],wk=monday(today()),week=ev.filter(e=>e.d>=wk).reduce((a,e)=>a+e.got,0);
+  return {ev,total,lvl:i+1,name:cur[1],next:nx,pct:nx?(total-cur[0])/(nx[0]-cur[0])*100:100,week}}
 function achievements(){
   const n=S.sessions.length,ss=S.sessions,anyPR=ss.some(s=>typ(s)==='strength'&&prsOf(s).length),st=weekStreak();
   const fiveK=ss.some(s=>typ(s)==='run'&&num(s.dist)>=5);
@@ -1457,30 +1506,63 @@ function groupPerfil(){ui.pg=ui.pg||{};
     const btn=document.createElement('button');btn.className='pgh';btn.dataset.a='pgToggle';btn.dataset.k=k;btn.setAttribute('aria-expanded',ui.pg[k]?'true':'false');
     btn.innerHTML=`<span class="pgi">${ic(PG_IC[k]||'more')}</span><span class="pgt"><b>${esc(k)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${ic('down','class="pgc"')}`;
     h.replaceWith(btn);c.appendChild(body);c.classList.add('pg');if(ui.pg[k])c.classList.add('open')})}
+
+/* Perfil no estilo Ajustes: os cartões com título viram linhas com › agrupadas; cada uma abre a própria página.
+   Funciona também com os cartões que a versão instalável acrescenta (Conta, Convidar). */
+const PP_GROUPS=[['Meu treino',[['Anamnese e treinador','heart'],['@program','list','Programa atual','Semana, fases e regras'],['@edit','user','Perfil e equipamentos','Dados, objetivos e onde você treina']]],
+  ['App',[['Preferências','help'],['Conquistas','trophy'],['@xp','spark','Como funciona o XP','Pontos, níveis e últimos ganhos']]],
+  ['Conta e dados',[['Conta','user'],['Convidar ou abrir no celular','copy','Convidar alguém'],['Seus dados','scale','Backup e exportação']]]];
+function perfilLists(){
+  const wrap=$('#root .wrap');if(!wrap)return;const cards={};
+  $$('#root .wrap > .card').forEach(c=>{const h=c.firstElementChild;if(h&&h.tagName==='H2')cards[h.textContent.trim()]=c});
+  const sub=(k,c)=>{if(k==='Conquistas'){const n=c.querySelectorAll('.ach .on').length,t=c.querySelectorAll('.ach>div').length;return n+' de '+t+' desbloqueadas'}
+    if(k==='Preferências'){const b=c.querySelector('b');return b?b.textContent:''}const m=c.querySelector(':scope > p.mut');return m?m.textContent.trim():''};
+  if(ui.pp){
+    if(ui.pp==='xp'){wrap.innerHTML=ppHead('Como funciona o XP')+xpPage();return}
+    const c=cards[ui.pp];if(!c){ui.pp=null}else{
+      const lab=PP_GROUPS.flatMap(g=>g[1]).find(r=>r[0]===ui.pp),title=lab&&lab[2]&&!lab[0].startsWith('@')?lab[2]:ui.pp;
+      c.firstElementChild.remove();c.classList.add('ppc');wrap.innerHTML=ppHead(title);wrap.appendChild(c);return}}
+  const foot=wrap.querySelector(':scope > p.mut.small:last-child');
+  const html=PP_GROUPS.map(([g,rows])=>{const rs=rows.map(r=>{
+      if(r[0].startsWith('@'))return `<button class="srow2" data-a="pp" data-k="${r[0].slice(1)}"><span class="pgi">${ic(r[1])}</span><span class="sp"><b>${esc(r[2])}</b><small>${esc(r[3])}</small></span>${ic('chevR','class="oc"')}</button>`;
+      const c=cards[r[0]];if(!c)return '';return `<button class="srow2" data-a="pp" data-k="${esc(r[0])}"><span class="pgi">${ic(r[1])}</span><span class="sp"><b>${esc(r[2]||r[0])}</b><small>${esc(sub(r[0],c))}</small></span>${ic('chevR','class="oc"')}</button>`}).join('');
+    return rs?`<p class="sgl">${g}</p><div class="slist">${rs}</div>`:''}).join('');
+  Object.values(cards).forEach(c=>{if(!c.querySelector('[data-a=goalNew]'))c.remove()});
+  const d=document.createElement('div');d.innerHTML=html;foot?wrap.insertBefore(d,foot):wrap.appendChild(d);
+}
+const ppHead=t=>`<div class="pph"><button class="wmin" data-a="ppBack" aria-label="Voltar">${ic('chevL')}</button><h1>${esc(t)}</h1></div>`;
+function xpPage(){const X=xpInfo(),last=[...X.ev].filter(e=>e.got>0).reverse().slice(0,12);
+  return `<div class="card xph"><span class="lvn big">${X.lvl}</span><b>${X.name}</b><span class="num" style="font-size:30px">${X.total.toLocaleString('pt-BR')} XP</span>
+    <span class="prog" style="width:100%"><i style="width:${X.pct}%"></i></span><small class="mut">${X.next?(X.next[0]-X.total).toLocaleString('pt-BR')+' XP para o nível '+(X.lvl+1)+' · '+X.next[1]:'Você chegou ao nível máximo'}</small>
+    ${X.week?`<span class="xpw">+${X.week} XP esta semana</span>`:''}</div>
+  <div class="card"><h2>Pra que serve</h2><p class="mut" style="margin-top:6px">O XP é o placar da sua <b style="color:var(--tx)">constância</b>. Ele cresce quando você faz o que estava planejado e cuida da recuperação — treinar a mais não rende mais pontos.</p></div>
+  <div class="card"><h2>Como ganhar</h2><div class="xpt">${XP_RULES.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="mut small" style="margin-top:10px">Máximo de ${XP_CAP} XP por dia.</p></div>
+  <div class="card"><h2>Níveis</h2><div class="xpl">${XP_LV.map(([v,n],i)=>`<div class="${i+1<X.lvl?'done':i+1===X.lvl?'cur':''}"><span class="lvn">${i+1}</span><span class="sp">${n}</span><span class="mut small">${v.toLocaleString('pt-BR')} XP</span></div>`).join('')}</div></div>
+  <div class="card"><h2>Últimos ganhos</h2>${last.length?`<div class="xpt">${last.map(e=>`<div><span>${esc(e.t)}<small class="mut"> · ${esc(fDate(e.d,{day:'numeric',month:'short'}))}</small></span><b>+${e.got}</b></div>`).join('')}</div>`:'<p class="mut" style="margin-top:6px">Conclua um treino ou faça um check-in para ganhar os primeiros pontos.</p>'}</div>`}
 function vPerfil(){
   const p=P(),ach=achievements(),goals=S.goals.filter(g=>!g.archived);
-  const xp=S.sessions.length*100+S.checkins.length*10+S.body.length*10,lvl=Math.floor(xp/1000)+1;
-  return `<div class="wrap"><div class="row" style="margin-top:6px"><span class="badge" style="width:64px;height:64px;border-radius:22px;background:var(--pri);color:var(--priInk)"><b class="num" style="font-size:28px">${esc((p.name||'H')[0].toUpperCase())}</b></span>
-    <div class="sp"><h1 class="pname">${esc(p.name||'Perfil')}</h1><p class="mut">${[age(p)?age(p)+' anos':'',p.height?p.height+' cm':'',curWeight()?nf(curWeight())+' kg':''].filter(Boolean).join(' · ')}</p></div><button class="btn-ghost" data-a="editProfile">Editar</button></div>
-    <div class="card"><div class="row"><div class="sp"><div class="mut small">Nível ${lvl}</div><div class="num" style="font-size:24px">${xp.toLocaleString('pt-BR')} XP</div></div><span class="mut small">${1000-xp%1000} XP para o nível ${lvl+1}</span></div><div class="prog"><i style="width:${xp%1000/10}%"></i></div><p class="mut small" style="margin-top:8px">XP vem de treinos concluídos e registros — não de treino extra ou excesso.</p></div>
-    <div class="card"><div class="row"><h2 class="sp">Metas</h2><button class="btn-pri" data-a="goalNew">+ Meta</button></div>
-      ${goals.length?goals.map(goalCard).join(''):'<p class="mut" style="margin-top:8px">Nenhuma meta ativa.</p>'}</div>
+  const X=xpInfo();
+  return `<div class="wrap"><div class="phd"><span class="pav">${esc((p.name||'H')[0].toUpperCase())}</span>
+    <div class="sp"><h1 class="pname">${esc(p.name||'Perfil')}</h1><p class="mut small">${[age(p)?age(p)+' anos':'',p.height?p.height+' cm':'',curWeight()?nf(curWeight())+' kg':''].filter(Boolean).join(' · ')}</p></div><button class="btn-ghost sm" data-a="editProfile">Editar</button></div>
+    <button class="lvl" data-a="pp" data-k="xp"><span class="lvn">${X.lvl}</span><span class="sp"><b>Nível ${X.lvl} · ${X.name}</b><span class="prog"><i style="width:${X.pct}%"></i></span><small>${X.next?(X.next[0]-X.total).toLocaleString('pt-BR')+' XP para '+X.next[1]:'Nível máximo'}${X.week?' · <em>+'+X.week+' XP esta semana</em>':''}</small></span>${ic('chevR','class="oc"')}</button>
+    <div class="card"><div class="row"><h2 class="sp">Metas</h2><button class="btn-pri sm" data-a="goalNew">+ Meta</button></div>
+      ${goals.length?goals.map(goalRow).join(''):'<p class="mut" style="margin-top:8px">Nenhuma meta ativa. Metas mostram quanto falta e se atualizam com seus registros.</p>'}</div>
     <div class="card"><h2>Conquistas</h2><div class="ach" style="margin-top:12px">${ach.map(([n,on])=>`<div class="${on?'on':''}"><div class="md">${ic(on?'trophy':'target')}</div>${n}</div>`).join('')}</div></div>
     <div class="card"><h2>Preferências</h2>
       <div class="row" style="margin-top:12px"><div class="sp"><b>Modo ${p.mode==='adv'?'avançado':'simples'}</b><p class="mut small">${p.mode==='adv'?'Mostra RIR, 1RM estimado e métricas técnicas.':'Só o essencial: carga, reps e descanso.'}</p></div><button data-a="toggleMode">${p.mode==='adv'?'Usar simples':'Usar avançado'}</button></div>
       <button class="opt" data-a="glossary"><span class="bd" style="background:var(--s1)">${ic('help')}</span><span class="sp"><b>O que é RIR, RPE, pace…</b><small>Glossário rápido</small></span></button></div>
     ${(()=>{const a=S.meta.find(x=>x.id==='anamnese'),f=a?anFlags(a):[];return `<div class="card"><h2>Anamnese e treinador</h2><p class="mut">${a?(a.done?'Concluída':'Em andamento')+' · atualizada em '+esc(fDate(a.date,{day:'numeric',month:'short',year:'numeric'}))+(f.length?' · '+f.length+' ponto(s) de atenção':''):'Avaliação completa de saúde, rotina e objetivos para montar treinos sob medida.'}</p>
       <div class="grid2" style="margin-top:12px"><button class="${a?.done?'':'btn-pri'}" data-a="anOpen">${a?.done?'Revisar anamnese':a?'Continuar anamnese':'Fazer anamnese'}</button><button class="${a?'btn-pri':''}" data-a="coach">Doc. para o treinador</button></div></div>`})()}
-    ${(()=>{const cur=LS.get('icon','lime');return `<div class="card"><h2>Ícone do app</h2><p class="mut">Escolha o ícone da tela de início.</p>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px">${[['lime','Verde'],['dark','Escuro'],['white','Branco'],['blue','Azul'],['lilac','Lilás'],['orange','Laranja']].map(([k,n])=>`<button class="icopt ${cur===k?'on':''}" data-a="setIcon" data-v="${k}" aria-label="Ícone ${n}"><img src="icons/${k}-180.png" alt=""><span>${n}</span></button>`).join('')}
-      <label class="icopt ${cur.startsWith('data:')?'on':''}" style="cursor:pointer"><input type="file" id="icon-file" accept="image/*" hidden>${cur.startsWith('data:')?`<img src="${cur}" alt="">`:`<span class="plus">+</span>`}<span>Minha foto</span></label></div>
-      <p class="small mut" style="margin-top:12px">O iPhone só lê o ícone na hora de adicionar. Depois de trocar: segure o Hyperion na tela de início → Remover; abra o link no Safari → Compartilhar → Adicionar à Tela de Início. Seus dados continuam salvos.</p></div>`})()}
     <div class="card"><h2>Conta</h2>${LS.get('acct',null)?`<p class="mut">Conectada como <b style="color:var(--tx)">${esc(LS.get('acct').email)}</b>${session?'':' · entre de novo para sincronizar'}</p><div class="grid2" style="margin-top:12px">${session?'<button data-a="syncNow">Sincronizar agora</button>':'<button class="btn-pri" data-a="goLogin">Entrar</button>'}<button class="btn-ghost" data-a="logout">Sair</button></div>`:`<p class="mut">${CFG()?'Você está usando só neste aparelho.':'Nenhum banco de dados conectado: os dados ficam só neste aparelho.'}</p><button class="btn-pri" style="width:100%;margin-top:12px" data-a="${CFG()?'goLogin':'goSetup'}">${CFG()?'Entrar na conta':'Conectar Supabase'}</button>`}</div>
     ${CFG()?`<div class="card"><h2>Convidar ou abrir no celular</h2><p class="mut">Gera um link que já conecta ao seu banco. Mande para você mesma ou para seus pais: cada pessoa cria a própria conta e só vê os próprios dados.</p><button class="btn-pri" style="width:100%;margin-top:12px" data-a="invite">Copiar link de convite</button></div>`:''}
     <div class="card"><h2>Seus dados</h2><p class="mut">${syncState==='ok'?'Sincronizados com sua conta'+(LS.get('acct',null)?' ('+esc(LS.get('acct').email)+')':'')+': abrem em qualquer aparelho em que você entrar.':'Salvos neste aparelho; vão para a sua conta assim que a conexão estiver disponível.'} ${pending.length?pending.length+' alteração(ões) aguardando envio.':''}</p><div class="tip" style="margin-top:10px">Funciona sem internet: abra pelo ícone da tela de início mesmo sem sinal. O que você registrar fica no celular e sobe sozinho quando a conexão voltar.${lastErr?'<br><span class="small" style="opacity:.8">Último erro de sincronização: '+esc(lastErr)+'</span>':''}</div>
       <div class="grid2" style="margin-top:12px"><button data-a="backup">Exportar backup</button><button data-a="restore">Restaurar backup</button></div><button style="width:100%;margin-top:10px" data-a="csv">Copiar histórico em CSV</button></div>
     <p class="mut small" style="text-align:center;margin:20px 0">HYPERION · Human Performance</p></div>`;
 }
+function goalCalc(g){const auto=g.cat==='peso'&&curWeight()?curWeight():null,cur=auto??(g.cur!==''&&g.cur!=null?num(g.cur):null),s0=num(g.start),tg=num(g.target);
+  let pct=null;if(cur!=null&&g.start!==''&&g.start!=null&&tg!==s0)pct=Math.max(0,Math.min(100,(cur-s0)/(tg-s0)*100));return {cur,pct,auto,isPace:g.unit==='min/km'}}
+function goalRow(g){const {cur,pct,isPace}=goalCalc(g),fmt=v=>isPace?mmss(v*60):nf(v)+' '+esc(g.unit||'');
+  return `<button class="grow" data-a="goalOpen" data-id="${g.id}"><span class="sp"><b>${esc(g.name)}</b><small>${cur!=null?fmt(cur)+' → '+fmt(num(g.target)):'Registre o primeiro valor · alvo '+fmt(num(g.target))}</small><span class="prog"><i style="width:${pct||0}%"></i></span></span><span class="gpc ${g.done?'ok':''}">${g.done?ic('check'):pct==null?'—':Math.round(pct)+'%'}</span></button>`}
 function goalCard(g){
   const auto=g.cat==='peso'&&curWeight()?curWeight():null,cur=auto??(g.cur!==''&&g.cur!=null?num(g.cur):null),s0=num(g.start),tg=num(g.target);
   const isPace=g.unit==='min/km';
@@ -1927,10 +2009,12 @@ const A={
   goPhotos:()=>{closeSheet();ui.tab='evolucao';ui.view=null;render();setTimeout(()=>document.querySelector('[data-a=photoAdd],[data-a=photoView]')?.closest('.card')?.scrollIntoView({behavior:'smooth',block:'start'}),60)},
   goalSave:()=>{const n=$('#g-name').value.trim();if(!n){toast('Dê um nome à meta');return}const cat=$('#g-cat').value,isP=cat==='corrida',cv=v=>isP?parseT(v)/60:num(v);
     put('goals',{id:uid(),name:n,cat,unit:isP?'min/km':$('#g-unit').value.trim()||(cat==='peso'?'kg':''),start:$('#g-start').value.trim()?cv($('#g-start').value):'',cur:'',target:cv($('#g-target').value),deadline:$('#g-dl').value,created:today(),hist:[]});closeSheet();render()},
+  pp:b=>{const k=b.dataset.k;if(k==='program'){ui.tab='treinos';ui.tsub='programa';ui.pp=null;render();scrollTo(0,0);return}if(k==='edit'){A.editProfile();return}ui.pp=k;render();scrollTo(0,0)},ppBack:()=>{ui.pp=null;render();scrollTo(0,0)},
+  goalOpen:b=>{const g=S.goals.find(x=>x.id===b.dataset.id);if(g)openSheet(goalCard(g))},
   goalUpd:b=>{const g=S.goals.find(x=>x.id===b.dataset.id),raw=$('#gv-'+g.id).value.trim();if(!raw)return;const v=g.unit==='min/km'?parseT(raw)/60:num(raw);
-    const start=g.start===''||g.start==null?v:g.start;put('goals',{...g,start,cur:v,hist:[...(g.hist||[]),{d:today(),v}]});render()},
-  goalDone:b=>{const g=S.goals.find(x=>x.id===b.dataset.id);put('goals',{...g,done:!g.done});render()},
-  goalArch:b=>{const g=S.goals.find(x=>x.id===b.dataset.id);put('goals',{...g,archived:true});render()},
+    const start=g.start===''||g.start==null?v:g.start;put('goals',{...g,start,cur:v,hist:[...(g.hist||[]),{d:today(),v}]});closeSheet();toast('Meta atualizada');render()},
+  goalDone:b=>{const g=S.goals.find(x=>x.id===b.dataset.id);put('goals',{...g,done:!g.done,doneAt:g.done?'':today()});closeSheet();toast(g.done?'Meta reaberta':'Meta concluída · +300 XP');render()},
+  goalArch:b=>{const g=S.goals.find(x=>x.id===b.dataset.id);put('goals',{...g,archived:true});closeSheet();toast('Meta arquivada');render()},
   toggleMode:()=>{const p=P();put('meta',{...p,mode:p.mode==='adv'?'simple':'adv'});render()},
   profileSave:()=>{const p=P(),h={...(p.health||{})};['injuries','pains','limits','conditions','meds','restrictions'].forEach(k=>h[k]=$('#pf-'+k).value.trim());
     put('meta',{...p,name:$('#pf-name').value.trim(),age:num($('#pf-age').value)||p.age,height:num($('#pf-height').value)||p.height,goalWeight:num($('#pf-gw').value)||p.goalWeight,maxMin:num($('#pf-max').value)||p.maxMin,health:h});closeSheet();render()},
@@ -1999,7 +2083,7 @@ document.addEventListener('touchmove',e=>{if(pb&&(Math.abs(e.touches[0].clientX-
 {let sx=0,sy=0,on=false;document.addEventListener('touchstart',e=>{on=!!e.target.closest('#wkstrip');if(on){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
 document.addEventListener('touchend',e=>{if(!on)return;on=false;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){ui.sel=addDays(ui.sel,dx<0?7:-7);render();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},{passive:true})}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab]');if(t&&!e.target.closest('[data-a]')){ui.tab=t.dataset.tab;ui.edit=null;ui.imp=null;ui.detail=null;ui.view=null;closeSheet();history.replaceState(null,'','#'+ui.tab);render();scrollTo(0,0);return}
+  const t=e.target.closest('[data-tab]');if(t&&!e.target.closest('[data-a]')){ui.tab=t.dataset.tab;ui.edit=null;ui.pp=null;ui.imp=null;ui.detail=null;ui.view=null;closeSheet();history.replaceState(null,'','#'+ui.tab);render();scrollTo(0,0);return}
   const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='DIV')e.preventDefault();if(b.dataset.close)closeSheet();f(b)}
 });
 document.addEventListener('input',e=>{
