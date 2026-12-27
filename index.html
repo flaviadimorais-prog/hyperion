@@ -425,6 +425,15 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area
 .rtc{padding:14px 14px 6px}.rtc h3{margin:0 0 4px}
 .rtr.cur{margin:0 -6px;padding:11px 6px}
 @media(max-width:360px){.snm{font-size:22px}.sval b{font-size:28px}.rmode button{padding:0 8px}}
+
+/* topo das telas de treino/corrida: seta redonda, mesma altura do seletor, folga abaixo da ilha */
+.wmin{width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--s2);border:0;color:var(--ink)}
+button.wmin,.rhd button.wmin,.whr button.wmin{display:grid;place-items:center;padding:0;width:40px;height:40px;min-width:40px}
+.wmin svg{width:22px;height:22px;display:block;margin:0}
+.runv{padding-top:calc(env(safe-area-inset-top) + 20px)}
+.rhd{grid-template-columns:40px minmax(0,1fr) auto;min-height:40px}
+.rmode{height:40px;padding:3px;border-radius:20px}.rmode button{min-height:34px;height:34px;border-radius:17px;padding:0 12px}
+.wk-head{padding-top:calc(env(safe-area-inset-top) + 12px)}
 /* ===== fotos de evolução ===== */
 .pmonth{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
