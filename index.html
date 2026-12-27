@@ -434,6 +434,9 @@ button.wmin,.rhd button.wmin,.whr button.wmin{display:grid;place-items:center;pa
 .rhd{grid-template-columns:40px minmax(0,1fr) auto;min-height:40px}
 .rmode{height:40px;padding:3px;border-radius:20px}.rmode button{min-height:34px;height:34px;border-radius:17px;padding:0 12px}
 .wk-head{padding-top:calc(env(safe-area-inset-top) + 12px)}
+
+button.rnd,.srow button.rnd,.irow button.rnd{display:grid;place-items:center;padding:0;line-height:0;font-size:0;min-width:0}
+button.rnd svg{width:22px;height:22px;margin:0;display:block;color:var(--ink)}button.rnd.sm svg{width:18px;height:18px}
 /* ===== fotos de evolução ===== */
 .pmonth{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -520,7 +523,7 @@ const beep=(n=3,f=880)=>{try{audio();for(let i=0;i<n;i++){const o=actx.createOsc
 /* ================= icons ================= */
 const I={pulse:'<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',chevR:'<path d="m9 6 6 6-6 6"/>',home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
 list:'<path d="M6.5 6.5h11M6.5 12h11M6.5 17.5h11"/><path d="M3 4v16M21 4v16"/>',
-plus:'<path d="M12 5v14M5 12h14"/>',chart:'<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',chart:'<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',play:'<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
 dumb:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',run:'<circle cx="14" cy="4.5" r="2"/><path d="m8 21 3-6 3 3 1 5M6 12l3-4h5l2 4 3 1M11 15l1-5"/>',
@@ -1237,7 +1240,7 @@ setInterval(()=>{restUI();const el=$('#elapsed');if(el&&active)el.textContent=mm
 /* ================= RUN ================= */
 function startRun(opts){
   if(run){ui.view='corrida';closeSheet();render();return}
-  run={id:uid(),name:opts.name||'Corrida',rid:opts.rid||null,mode:opts.mode||'rua',steps:opts.steps||[],start:Date.now(),pausedMs:0,pauseAt:null,speed:opts.mode==='esteira'?8:0,incl:0,dist:0,lastT:Date.now(),laps:[],stage:-1};
+  run={id:uid(),name:opts.name||'Corrida',rid:opts.rid||null,mode:opts.mode||'rua',steps:opts.steps||[],start:Date.now(),pausedMs:0,pauseAt:null,speed:opts.mode==='esteira'?(vNum((opts.steps||[])[0]?.v)||8):0,incl:0,dist:0,lastT:Date.now(),laps:[],stage:-1};
   saveRun();ui.view='corrida';closeSheet();audio();wake();render();
 }
 const runElapsed=()=>run?((run.pauseAt||Date.now())-run.start-run.pausedMs)/1000:0;
@@ -1257,12 +1260,13 @@ function tickRun(){
     const d=num(st.s.min)*60,b=document.getElementById('r-bar');if(b&&d)b.style.width=Math.min(100,(d-st.left)/d*100)+'%'}
   else if(run.steps.length){set('r-stage','Blocos concluídos');set('r-left','');set('r-next','Continue livre ou encerre')}
 }
+const outRange=(v,x)=>{const n=String(v).replace(/,/g,'.').match(/\d+(?:\.\d+)?/g)||[];if(!n.length)return false;const lo=+n[0],hi=+(n[1]||n[0]);return x<lo-0.01||x>hi+0.01};
 const stName=t=>{const [m,...r]=String(t||'').split(' · ');return {m,sub:r.join(' · ')}};
 function vRun(){
   const r=run,tm=r.mode==='esteira',t=runElapsed(),st=r.steps.length?stageAt(t):null,ci=st?st.i:(r.steps.length?r.steps.length:-1);
   const nx=st?r.steps[st.i+1]:null,d=st?num(st.s.min)*60:0,nm=st?stName(st.s.t):null,hot=st&&isHot(st.s.t);
   const target=st&&st.s.v?String(st.s.v):'';
-  const spdRow=tm?`<div class="srow"><button class="rnd" data-a="spd" data-v="-0.5" aria-label="Diminuir velocidade">−</button><div class="sval"><b class="num">${nf(r.speed)}</b><span>km/h na esteira${target&&vNum(target)!==r.speed?' · meta '+esc(target):''}</span></div><button class="rnd" data-a="spd" data-v="0.5" aria-label="Aumentar velocidade">+</button></div>`
+  const spdRow=tm?`<div class="srow"><button class="rnd" data-a="spd" data-v="-0.5" aria-label="Diminuir velocidade">${ic('minus')}</button><div class="sval"><b class="num">${nf(r.speed)}</b><span>km/h na esteira${target&&outRange(target,r.speed)?' · meta '+esc(target):''}</span></div><button class="rnd" data-a="spd" data-v="0.5" aria-label="Aumentar velocidade">${ic('plus')}</button></div>`
     :target?`<div class="srow rua"><div class="sval"><b class="num">${esc(target)}</b><span>km/h · ritmo sugerido</span></div></div>`:'';
   return `<div class="wrap runv"><div class="rhd"><button class="wmin" data-a="minimize" aria-label="Minimizar">${ic('down')}</button><h2>${esc(r.name)}</h2>
     <div class="rmode" role="group" aria-label="Local"><button aria-pressed="${!tm}" data-a="runMode" data-m="rua">Rua</button><button aria-pressed="${tm}" data-a="runMode" data-m="esteira">Esteira</button></div></div>
@@ -1278,7 +1282,7 @@ function vRun(){
       <p class="snext" id="r-next">${st?(nx?'Depois: '+esc(nx.t)+(nx.v?' · '+vTxt(nx.v):'')+' · '+nf(nx.min)+' min':'Último bloco'):'Continue livre ou encerre'}</p></div>`
     :tm?`<div class="stage2">${spdRow}</div>`:''}
     <div class="grid3 rbtn"><button class="btn-big" data-a="runPause">${r.pauseAt?'Retomar':'Pausar'}</button><button class="btn-big" data-a="runLap">Volta${r.laps.length?' ('+r.laps.length+')':''}</button><button class="btn-pri btn-big" data-a="runEnd">Encerrar</button></div>
-    ${tm?`<div class="irow"><span>Inclinação</span><button class="rnd sm" data-a="incl" data-v="-0.5" aria-label="Diminuir inclinação">−</button><b>${nf(r.incl)}%</b><button class="rnd sm" data-a="incl" data-v="0.5" aria-label="Aumentar inclinação">+</button></div>`:''}
+    ${tm?`<div class="irow"><span>Inclinação</span><button class="rnd sm" data-a="incl" data-v="-0.5" aria-label="Diminuir inclinação">${ic('minus')}</button><b>${nf(r.incl)}%</b><button class="rnd sm" data-a="incl" data-v="0.5" aria-label="Aumentar inclinação">${ic('plus')}</button></div>`:''}
     ${tm&&r.steps.some(x=>x.v)?'<p class="mut small" style="text-align:center;margin-top:8px">A velocidade muda sozinha a cada bloco.</p>':''}
     ${r.steps.length?`<div class="card rtc"><h3>Seu treino</h3>${runTable(r.steps,ci,'r-tab')}</div>`:''}
     ${!tm?'<p class="mut small" style="margin-top:14px;text-align:center">Na rua, informe a distância do seu relógio ou app ao encerrar.</p>':''}
@@ -1816,7 +1820,7 @@ const A={
   finSave:()=>{const a=active;a.end=Date.now();a.rpe=scaleVal('fin-rpe');a.rating=scaleVal('fin-rate');a.note=$('#fin-note').value.trim();
     a.ex=a.ex.map(({tnote,...e})=>e);put('sessions',a);active=null;saveActive();rest=null;LS.set('rest',null);ui.view=null;ui.tab='hoje';closeSheet();render();toast('Treino salvo');try{wl?.release()}catch{}},
   'rest+':()=>{rest.end+=15000;rest.total+=15;LS.set('rest',rest);restUI()},'rest-':()=>{rest.end-=15000;LS.set('rest',rest);restUI()},restSkip:()=>{rest=null;LS.set('rest',null);restUI()},
-  runMode:b=>{run.mode=b.dataset.m;if(run.mode==='esteira'&&!run.speed)run.speed=8;saveRun();render()},
+  runMode:b=>{tickRun();run.mode=b.dataset.m;if(run.mode==='esteira'){const st=run.steps.length?stageAt(runElapsed()):null;run.speed=st&&vNum(st.s.v)?vNum(st.s.v):(run.speed||8)}saveRun();render()},
   spd:b=>{tickRun();run.speed=Math.max(0,Math.round((run.speed+num(b.dataset.v))*10)/10);saveRun();render()},
   incl:b=>{run.incl=Math.max(0,run.incl+num(b.dataset.v));saveRun();render()},
   runPause:()=>{tickRun();if(run.pauseAt){run.pausedMs+=Date.now()-run.pauseAt;run.pauseAt=null}else run.pauseAt=Date.now();run.lastT=Date.now();saveRun();render()},
