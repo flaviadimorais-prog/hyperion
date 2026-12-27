@@ -455,6 +455,13 @@ button.rnd svg{width:22px;height:22px;margin:0;display:block;color:var(--ink)}bu
 .scl{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-top:4px}
 .cires{margin-top:12px}.cires .tip{margin-top:6px}
 .sfoot{position:sticky;bottom:calc(-1 * (24px + env(safe-area-inset-bottom)));margin:18px -18px calc(-1 * (24px + env(safe-area-inset-bottom)));padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),var(--s1) 18px);z-index:2;display:flex;flex-direction:column;align-items:stretch}
+
+/* conclusão da corrida */
+.rsum{text-align:center}.rdone{width:52px;height:52px;border-radius:50%;background:var(--run);color:#06121f;display:grid;place-items:center;margin:4px auto 10px}.rdone svg{width:28px;height:28px;stroke-width:3}
+.rsum .eb2{color:var(--run)}.rsum h2{margin:4px 0 14px}
+.rck{margin:22px 0 2px}
+.grid2>div{min-width:0}
+input[type=date]{max-width:100%;box-sizing:border-box;height:52px;line-height:normal}
 /* ===== fotos de evolução ===== */
 .pmonth{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -1263,10 +1270,19 @@ function startRun(opts){
 }
 const runElapsed=()=>run?((run.pauseAt||Date.now())-run.start-run.pausedMs)/1000:0;
 function stageAt(t){let acc=0;for(let i=0;i<run.steps.length;i++){const d=num(run.steps[i].min)*60;if(t<acc+d)return {i,left:acc+d-t,s:run.steps[i]};acc+=d}return null}
+/* Distância na esteira: soma bloco a bloco. Se o celular ficou bloqueado e vários blocos passaram,
+   cada bloco usa a própria velocidade; o bloco em que você estava usa a velocidade que estava na esteira. */
+function advDist(now){
+  if(run.pauseAt||run.mode!=='esteira'||now<=run.lastT){run.lastT=Math.max(run.lastT,now);return}
+  const e0=(run.lastT-run.start-run.pausedMs)/1000,e1=(now-run.start-run.pausedMs)/1000;let acc=0,km=0;
+  const spd=(st,segStart,segEnd)=>e0>=segStart&&e0<segEnd?run.speed:(vNum(st&&st.v)||run.speed);
+  for(const st of run.steps){const a=acc,b=acc+num(st.min)*60;const ov=Math.min(e1,b)-Math.max(e0,a);if(ov>0)km+=spd(st,a,b)*ov/3600;acc=b}
+  const ov=e1-Math.max(e0,acc);if(ov>0)km+=(e0>=acc||!run.steps.length?run.speed:(vNum(run.steps[run.steps.length-1].v)||run.speed))*ov/3600;
+  run.dist+=km;run.lastT=now;
+}
 function tickRun(){
   if(!run)return;const now=Date.now();
-  if(!run.pauseAt&&run.mode==='esteira'&&run.speed>0)run.dist+=run.speed*(now-run.lastT)/3600000;
-  run.lastT=now;
+  advDist(now);
   const t=runElapsed(),st=run.steps.length?stageAt(t):null,si=st?st.i:(run.steps.length?run.steps.length:-1);
   if(si!==run.stage){const first=run.stage===-1;if(!first||si>0){beep(2,si>=run.steps.length?660:990);if(document.visibilityState==='visible'&&ui.view==='corrida')toast(st?'Agora: '+st.s.t+(st.s.v?' · '+vTxt(st.s.v):''):'Etapas concluídas')}
     run.stage=si;if(run.mode==='esteira'&&st&&vNum(st.s.v)){run.speed=vNum(st.s.v);saveRun()}if(ui.view==='corrida'&&!first){render();return}}
@@ -1667,18 +1683,18 @@ function sheetRunLog(pre={}){
   const fr=pre.fromRun&&run,el=fr?runElapsed():0;let bk='';
   if(fr&&run.steps.length){let acc=0,n=0;run.steps.forEach(x=>{acc+=num(x.min)*60;if(acc<=el+1)n++});bk=n+'/'+run.steps.length}
   const dd=fr?run.dist:0;
-  openSheet(`${fr?`<div class="rsum"><span class="eb2">Corrida concluída</span><h2>${esc(run.name)}</h2>
+  openSheet(`${fr?`<div class="rsum"><span class="rdone">${ic('check')}</span><span class="eb2">Corrida concluída</span><h2>${esc(run.name)}</h2>
       <div class="rsg"><div><b class="num">${mmss(el)}</b><span>tempo</span></div><div><b class="num" style="color:var(--run)">${dd>0.01?nf(dd,2):'—'}</b><span>km</span></div>
       <div><b class="num">${dd>0.01?pace(el/dd):'—'}</b><span>pace médio</span></div><div><b class="num">${bk||(run.laps.length||'—')}</b><span>${bk?'blocos':'voltas'}</span></div></div></div>
-      <h3 style="margin:18px 0 0">Confira e salve</h3>`:'<h2>Registrar corrida</h2>'}
+      <h3 class="rck">Confira e salve</h3><p class="mut small">Ajuste se o relógio ou o painel da esteira mostrar outro valor.</p>`:'<h2>Registrar corrida</h2>'}
     ${chips('rl-mode',[['rua','Ao ar livre'],['esteira','Esteira'],['caminhada','Caminhada']],pre.mode||'rua')}
-    <div class="grid2"><div><label for="rl-date">Data</label><input type="date" id="rl-date" value="${esc(pre.date||today())}"></div>
-    <div><label for="rl-dist">Distância (km)</label><input id="rl-dist" inputmode="decimal" value="${esc(pre.dist??'')}" placeholder="5,0"></div><div><label for="rl-time">Tempo</label><input id="rl-time" value="${esc(pre.time??'')}" placeholder="32:30"></div></div>
-    <p class="mut small" id="rl-pace" style="margin-top:8px">${pre.mode==='esteira'&&pre.fromRun?'Distância estimada pela velocidade informada — ajuste se o painel da esteira mostrar outro valor.':pre.fromRun?'Informe a distância do seu relógio ou app.':''}</p>
-    ${scaleH('rl-rpe','Esforço percebido (RPE 1–10)',10)}
+    <div class="grid2"><div><label for="rl-dist">Distância (km)</label><input id="rl-dist" class="bigin" inputmode="decimal" value="${esc(pre.dist??'')}" placeholder="5,0"></div><div><label for="rl-time">Tempo</label><input id="rl-time" class="bigin" inputmode="numeric" value="${esc(pre.time??'')}" placeholder="32:30"></div></div>
+    <p class="mut small" id="rl-pace" style="margin-top:8px">${pre.fromRun&&pre.mode!=='esteira'?'Informe a distância do seu relógio ou app.':''}</p>
+    <label for="rl-date">Data</label><input type="date" id="rl-date" value="${esc(pre.date||today())}">
+    ${scaleH('rl-rpe','Como foi o esforço?',10,'','muito leve','máximo')}
     <label for="rl-note">Observações</label><input id="rl-note" placeholder="Como foi?">
-    <details class="fmt cvx"><summary>Converter km/h em pace ›</summary><div class="row" style="margin-top:8px"><input id="cv-spd" inputmode="decimal" placeholder="km/h" style="flex:1"><span class="mut">=</span><span id="cv-out" class="num" style="font-size:20px">— /km</span></div></details>
-    ${sfoot('runSave','Salvar corrida',pre.fromRun?'<button class="lnk" style="margin-top:6px" data-a="backRun">Voltar à corrida</button>':'')}`);
+    ${fr?'':`<details class="fmt cvx"><summary>Converter km/h em pace ›</summary><div class="row" style="margin-top:8px"><input id="cv-spd" inputmode="decimal" placeholder="km/h" style="flex:1"><span class="mut">=</span><span id="cv-out" class="num" style="font-size:20px">— /km</span></div></details>`}
+    ${sfoot('runSave','Salvar corrida',pre.fromRun?'<button class="lnk" style="margin-top:8px;align-self:center" data-a="backRun">Voltar à corrida</button>':'')}`);
   updPace();
 }
 function updPace(){const d=num($('#rl-dist')?.value),t=parseT($('#rl-time')?.value),e=$('#rl-pace');if(e&&d&&t)e.textContent=`Pace médio ${pace(t/d)}/km · ${nf(d/(t/3600))} km/h`}
