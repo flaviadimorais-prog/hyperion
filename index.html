@@ -494,6 +494,13 @@ input[type=date]{max-width:100%;box-sizing:border-box;height:52px;line-height:no
 
 /* ===== evolução em abas ===== */
 .seg.evt{margin-top:4px}.seg.evt button{font-weight:700}.seg-sm{margin-top:14px}.seg-sm button{min-height:40px;font-size:13px}
+
+/* ===== demonstração dos exercícios ===== */
+.exv+.hd .exi.thumb{display:none}.exi.thumb{overflow:hidden;background:#E9E9EB}.exi.thumb img{width:100%;height:100%;object-fit:cover;object-position:60% 30%}
+.exv{display:block;width:calc(100% + 32px);margin:-16px -16px 14px;padding:0;border-radius:20px 20px 0 0;overflow:hidden;background:#E9E9EB;aspect-ratio:16/9;min-height:0}
+.exv img{width:100%;height:100%;object-fit:cover;display:block}
+.exv.big{width:100%;margin:14px 0 0;border-radius:16px}
+.demo-l{display:inline-flex;align-items:center;gap:6px;color:var(--pri);font-weight:700;font-size:13px;background:none;padding:2px 0;min-height:0;margin:2px 0}
 /* ===== conquistas ===== */
 .mhero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mhero>div{background:var(--s2);border-radius:14px;padding:12px 8px;text-align:center}.mhero b{font-size:24px;display:block}.mhero span{color:var(--mut);font-size:12px}
 .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
@@ -770,8 +777,17 @@ const daysOf=r=>{const w=P().week||{};return [1,2,3,4,5,6,0].filter(i=>w[i]==='r
 const BACKV=new Set(['Costas','Tríceps','Posteriores','Glúteos','Panturrilhas']);
 const PARTS={Peito:['pec'],Ombros:['delt'],'Bíceps':['arm'],'Tríceps':['arm'],Costas:['torso','trap'],Core:['abs'],'Quadríceps':['thigh'],Posteriores:['thigh'],'Glúteos':['hip'],Adutores:['add'],Panturrilhas:['calf']};
 const VB={Peito:'5 2 50 50',Ombros:'5 2 50 50','Bíceps':'4 6 52 52','Tríceps':'4 6 52 52',Costas:'5 4 50 50',Core:'6 14 48 48','Quadríceps':'7 50 46 50',Posteriores:'7 46 46 50','Glúteos':'7 40 46 46',Adutores:'7 50 46 50',Panturrilhas:'7 56 46 46'};
+
+/* Demonstração dos exercícios: animações leves (WebP animado, ~110 KB cada) em media/.
+   Cada entrada reconhece o nome em português e o nome do Hevy. Exercício sem arquivo continua com o ícone do músculo. */
+const EXVID=[[/puxada frontal|lat pulldown/i,'media/puxada-frontal.webp']];
+const vidFor=n=>(EXVID.find(([re])=>re.test(n||''))||[])[1]||'';
+const exDemo=(n,cls='exv')=>{const v=vidFor(n);return v?`<button class="${cls}" data-a="demo" data-n="${esc(n)}" aria-label="Ver execução de ${esc(n)}"><img src="${v}" alt="" loading="lazy" decoding="async"></button>`:''};
+function sheetDemo(n){const v=vidFor(n);if(!v)return;const e=(active&&active.ex||[]).find(x=>x.n===n)||{};
+  openSheet(`<h2 style="padding-right:44px">${esc(n)}</h2><div class="exv big"><img src="${v}" alt="Demonstração de ${esc(n)}"></div>${e.tnote?`<p class="small" style="margin-top:12px">${esc(e.tnote)}</p>`:''}<button class="btn-pri btn-big" style="margin-top:16px" data-a="closeSheet">Voltar ao treino</button>`)}
 function exIcon(n,c,sm){
   const cls='exi'+(sm?' sm':''),G='#c4c8d0',H='#FF5C63';
+  if(!c&&vidFor(n))return `<span class="${cls} thumb" aria-hidden="true"><img src="${vidFor(n)}" alt="" loading="lazy" decoding="async"></span>`;
   if(c||/bike|bicicleta|cycling|el[íi]ptico|esteira/i.test(n))return `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 100 100"><g fill="none" stroke="${G}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="27" cy="64" r="15"/><circle cx="73" cy="64" r="15"/><path d="M27 64 42 38h26l5 26M42 38l14 26h17M38 30h12M64 30h10"/></g><circle cx="56" cy="64" r="5" fill="${H}"/></svg></span>`;
   const g=groupOf(n),back=BACKV.has(g),hi=new Set(PARTS[g]||[]),f=k=>hi.has(k)?H:G;
   return `<span class="${cls}" aria-hidden="true"><svg viewBox="${VB[g]||'0 0 60 100'}"><circle cx="30" cy="9" r="6" fill="${G}"/>
@@ -1134,7 +1150,7 @@ function vDetail(){
   const run=isRun(r),items=run?r.steps:r.ex,g=run?[]:groups(r),days=daysOf(r);
   const last=sessions().find(s=>s.rid===r.id),mx=Math.max(1,...(r.steps||[]).map(s=>num(s.min)));
   const body=run?`<div class="card" style="padding:8px 14px">${runTable(withV(r.steps,r))}</div><p class="mut small" style="margin-top:8px">Na esteira, o app ajusta a velocidade sozinho a cada bloco e avisa com um apito.</p>`
-   :r.ex.map((e,i)=>{const l=lastFor(e.n),best=bestFor(e.n);return `<div class="xc"><div class="hd">${exIcon(e.n,e.c)}<div class="sp">${e.bs?`<span class="eyebrow">Bi-set ${esc(e.bs)}</span>`:''}<h3><span class="mut" style="font-weight:600">${i+1}.</span> ${esc(e.n)}</h3>${groupOf(e.n)||e.en?`<p class="mut small">${[groupOf(e.n),e.en?'Hevy: '+esc(e.en):''].filter(Boolean).join(' · ')}</p>`:''}</div></div>
+   :r.ex.map((e,i)=>{const l=lastFor(e.n),best=bestFor(e.n);return `<div class="xc">${exDemo(e.n)}<div class="hd">${exIcon(e.n,e.c)}<div class="sp">${e.bs?`<span class="eyebrow">Bi-set ${esc(e.bs)}</span>`:''}<h3><span class="mut" style="font-weight:600">${i+1}.</span> ${esc(e.n)}</h3>${groupOf(e.n)||e.en?`<p class="mut small">${[groupOf(e.n),e.en?'Hevy: '+esc(e.en):''].filter(Boolean).join(' · ')}</p>`:''}</div></div>
      <div class="spec"><div><b>${esc(e.s)}</b><span>${e.c?'bloco':'séries'}</span></div><div><b>${esc(e.r)}</b><span>${e.c?'tempo':'reps'}</span></div><div><b>${e.c?'—':e.bs&&!+e.rest?'→':esc(e.rest)+'s'}</b><span>descanso</span></div><div><b>${e.rir!==''&&e.rir!=null?esc(e.rir):'—'}</b><span>RIR</span></div></div>
      ${e.note?`<p class="small" style="margin-top:12px">${esc(e.note)}</p>`:''}
      ${phaseTxt(e)?`<p class="small lime" style="margin-top:8px">${esc(phaseTxt(e))}</p>`:''}
@@ -1278,7 +1294,7 @@ function vWorkout(){
     <div class="prog"><i style="width:${total?done/total*100:0}%"></i></div></div></div>
   <div class="wrap ${adv?'adv':''}">
   ${a.ex.map((e,i)=>{const l=lastFor(e.n,a.start),sg=suggestion(e);return `<div class="ex ${e.skip?'skip':''}">
-    <div class="row" style="flex-wrap:nowrap">${exIcon(e.n,e.c)}<div class="sp">${e.bs?`<span class="eyebrow">Bi-set ${esc(e.bs)}</span>`:''}<h3>${esc(e.n)}</h3><p class="mut small">${e.c?esc(e.r):e.sets.length+'×'+esc(e.r)+' · '+(e.bs&&!e.rest?'sem descanso, vá para o próximo':esc(e.rest)+'s')}${e.rir!==''&&e.rir!=null?' · RIR '+esc(e.rir):''}</p>${e.pain?'<span class="exst w">Dor registrada</span>':''}${e.note?'<span class="exst">Com observação</span>':''}</div><button class="exmore" data-a="exMenu" data-i="${i}" aria-label="Opções de ${esc(e.n)}">${ic('more')}</button></div>
+    <div class="row" style="flex-wrap:nowrap">${exIcon(e.n,e.c)}<div class="sp">${e.bs?`<span class="eyebrow">Bi-set ${esc(e.bs)}</span>`:''}<h3>${esc(e.n)}</h3>${vidFor(e.n)?`<button class="lnk demo-l" data-a="demo" data-n="${esc(e.n)}">${ic('play','style="width:12px;height:12px;fill:currentColor"')} Ver execução</button>`:''}<p class="mut small">${e.c?esc(e.r):e.sets.length+'×'+esc(e.r)+' · '+(e.bs&&!e.rest?'sem descanso, vá para o próximo':esc(e.rest)+'s')}${e.rir!==''&&e.rir!=null?' · RIR '+esc(e.rir):''}</p>${e.pain?'<span class="exst w">Dor registrada</span>':''}${e.note?'<span class="exst">Com observação</span>':''}</div><button class="exmore" data-a="exMenu" data-i="${i}" aria-label="Opções de ${esc(e.n)}">${ic('more')}</button></div>
     ${e.tnote?`<p class="small" style="margin-top:6px">${esc(e.tnote)}</p>`:''}
     ${sg&&!e.skip?`<div class="tip ${sg.w?'w':''}">${esc(sg.t)}</div>`:''}
     ${e.skip?'<p class="mut" style="margin-top:8px">Exercício pulado.</p>':`<div class="tbl"><div class="tr h"><span style="text-align:center">#</span><span>ANTERIOR</span><span style="text-align:center">${e.c||e.t?'':'KG'}</span><span style="text-align:center">${e.c?'MIN':e.t?'SEG':'REPS'}</span>${adv?'<span style="text-align:center">RIR</span>':''}<span></span></div>
@@ -2103,6 +2119,7 @@ const A={
     put('goals',{id:uid(),name:n,cat,unit:isP?'min/km':$('#g-unit').value.trim()||(cat==='peso'?'kg':''),start:$('#g-start').value.trim()?cv($('#g-start').value):'',cur:'',target:cv($('#g-target').value),deadline:$('#g-dl').value,created:today(),hist:[]});closeSheet();render()},
   medal:b=>sheetMedal(b.dataset.id),celeClose:()=>{$('.cele')?.remove()},
   evt:b=>{ui.evt=b.dataset.k;render();scrollTo(0,0)},
+  demo:b=>sheetDemo(b.dataset.n),
   pp:b=>{const k=b.dataset.k;if(k==='program'){ui.tab='treinos';ui.tsub='programa';ui.pp=null;render();scrollTo(0,0);return}if(k==='edit'){A.editProfile();return}ui.pp=k;render();scrollTo(0,0)},ppBack:()=>{ui.pp=null;render();scrollTo(0,0)},
   goalOpen:b=>{const g=S.goals.find(x=>x.id===b.dataset.id);if(g)openSheet(goalCard(g))},
   goalUpd:b=>{const g=S.goals.find(x=>x.id===b.dataset.id),raw=$('#gv-'+g.id).value.trim();if(!raw)return;const v=g.unit==='min/km'?parseT(raw)/60:num(raw);
