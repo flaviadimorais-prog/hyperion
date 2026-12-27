@@ -491,6 +491,28 @@ input[type=date]{max-width:100%;box-sizing:border-box;height:52px;line-height:no
 .xpw{margin-top:6px;background:rgba(196,255,57,.14);color:var(--pri);border-radius:12px;padding:6px 12px;font-weight:700;font-size:13px}
 .xpt>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}.xpt>div:first-child{border-top:0;margin-top:6px}.xpt b{color:var(--pri);white-space:nowrap;text-align:right}.xpt span{min-width:0}
 .xpl>div{display:flex;align-items:center;gap:12px;padding:8px 0}.xpl .lvn{width:30px;height:30px;font-size:14px;background:var(--s2);color:var(--mut)}.xpl .done .lvn{background:rgba(196,255,57,.14);color:var(--pri)}.xpl .cur .lvn{background:var(--pri);color:var(--priInk)}.xpl .cur .sp{font-weight:700}
+
+/* ===== conquistas ===== */
+.mhero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mhero>div{background:var(--s2);border-radius:14px;padding:12px 8px;text-align:center}.mhero b{font-size:24px;display:block}.mhero span{color:var(--mut);font-size:12px}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.mcell{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--s2);border-radius:16px;padding:12px 6px 10px;text-align:center;min-height:150px}
+.mcell b{font-size:12.5px;line-height:1.2;margin-top:4px;max-width:100%;overflow-wrap:anywhere}.mcell small{color:var(--mut);font-size:11px}.mcell .prog{width:80%;margin-top:6px;height:4px}.mcell .mp{font-size:10.5px}
+.mdl{position:relative;display:inline-grid;place-items:center;flex:none}.mdl svg{position:absolute;inset:0;width:100%;height:100%}
+.mdl .mdi{position:relative;top:9%;display:grid;place-items:center;color:#5A5E66}.mdl .mdi svg{position:static;width:38%;min-width:16px;height:auto}.mdl.on .mdi{color:rgba(0,0,0,.72)}
+.mdl .mdi svg{width:24px;height:24px}
+.mdl .mdt{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mc);letter-spacing:1px;text-shadow:0 1px 2px #000}
+.mdl:not(.on){filter:saturate(0)}
+.mdet{text-align:center;display:flex;flex-direction:column;align-items:center}.mdet h2{margin:12px 0 4px}.mdet .mdl .mdi svg{width:44px;height:44px}
+.mtiers{width:100%;margin-top:14px;text-align:left}.mtiers>div{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.mtiers b{display:block;font-size:15px}.mtiers small{font-size:12px}.mtiers .sp small{color:var(--mut)}
+.mtd{width:14px;height:14px;border-radius:50%;flex:none}.mtiers>div:not(.ok){opacity:.7}
+.cele{position:fixed;inset:0;z-index:80;background:rgba(9,10,12,.985);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:24px;overflow:hidden;animation:cfade .3s ease}
+.cin{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:380px;width:100%}.cin h2{margin:6px 0 4px;font-size:24px}.cin .eb2{color:var(--pri);margin-top:22px}.cin .btn-big{width:100%;margin-top:22px}
+.cspin{animation:cspin 1.4s cubic-bezier(.2,.8,.2,1) both}.cspin .mdl .mdi svg{width:50px;height:50px}
+.conf i{position:absolute;top:38%;width:8px;height:14px;border-radius:2px;background:var(--c);opacity:0;animation:cboom var(--d) ease-out .15s forwards}
+@keyframes cspin{0%{transform:scale(.2) rotateY(0);opacity:0}60%{transform:scale(1.08) rotateY(540deg);opacity:1}100%{transform:scale(1) rotateY(720deg)}}
+@keyframes cboom{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),55vh) rotate(var(--r))}}
+@keyframes cfade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cspin,.conf i{animation:none}.conf{display:none}}
 /* ===== fotos de evolução ===== */
 .pmonth{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -946,7 +968,7 @@ function render(){
   else if(ui.view==='ai')html=vAI();
   else if(ui.view==='anam'&&ui.an)html=vAnam();
   else{ui.view=null;html=`<div class="top">${LOGO}<span class="wm">HYPERION</span><div class="sp"></div>${syncHTML()}<button class="av" data-tab="perfil" aria-label="Perfil">${esc((String(p.name||'H').trim()[0]||'H').toUpperCase())}</button></div>`+({hoje:vHoje,treinos:vTreinos,evolucao:vEvo,perfil:vPerfil}[ui.tab])()}
-  $('#root').innerHTML=html;if($('#root img[data-pid]'))hydratePhotos();if(ui.tab==='perfil'&&!ui.view&&!active&&!run)perfilLists();
+  $('#root').innerHTML=html;if($('#root img[data-pid]'))hydratePhotos();if(ui.tab==='perfil'&&!ui.view&&!active&&!run)perfilLists();setTimeout(medalCheck,400);
   const navOn=p.onboarded&&!ui.view&&!ui.gate&&!ui.loading&&(CFG()||LS.get('localOnly',false))&&(LS.get('acct',null)||LS.get('localOnly',false));$('#nav').hidden=!navOn;
   $$('#nav [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===ui.tab?'page':'false'));
   requestAnimationFrame(()=>$$('[data-ring]').forEach(c=>c.style.strokeDashoffset=c.dataset.ring));
@@ -1488,6 +1510,59 @@ function xpLog(){
 function xpInfo(){const ev=xpLog(),total=ev.reduce((a,e)=>a+e.got,0);let i=0;while(i+1<XP_LV.length&&total>=XP_LV[i+1][0])i++;
   const cur=XP_LV[i],nx=XP_LV[i+1],wk=monday(today()),week=ev.filter(e=>e.d>=wk).reduce((a,e)=>a+e.got,0);
   return {ev,total,lvl:i+1,name:cur[1],next:nx,pct:nx?(total-cur[0])/(nx[0]-cur[0])*100:100,week}}
+
+/* ================= CONQUISTAS: medalhas com bronze, prata e ouro =================
+   Cada medalha é uma lista de eventos (data, valor) tirada do histórico real; o nível é a primeira data
+   em que a soma (ou o máximo) passa do limite. Nada é inventado. */
+const sDate=x=>x.date||iso(new Date(x.start||Date.now()));
+const MEDAL_CATS=[['constancia','Constância','pulse'],['forca','Força','dumb'],['corrida','Corrida','run'],['corpo','Corpo','scale'],['jornada','Jornada','spark']];
+const TIER=[['Bronze','#D08B57'],['Prata','#C9D2DC'],['Ouro','#FFCB45']];
+function medalDefs(){
+  const ss=[...S.sessions].sort((a,b)=>a.start-b.start),str=ss.filter(x=>typ(x)==='strength'),rn=ss.filter(x=>typ(x)==='run'&&num(x.dist)>0);
+  const vol=x=>(x.ex||[]).reduce((a,e)=>a+e.sets.filter(y=>y.ok).reduce((b,y)=>b+num(y.w)*num(y.r),0),0);
+  const weeks=[];const first=ss.length?monday(sDate(ss[0])):null;if(first)for(let w=first;w<=monday(today());w=addDays(w,7)){const st=weekStats(w);if(st.planned&&st.doneDays>=st.planned)weeks.push([addDays(w,6)<today()?addDays(w,6):today(),1])}
+  const pm={};(S.photos||[]).forEach(x=>{(pm[x.month]=pm[x.month]||new Set()).add(x.pose)});
+  const gap=[];for(let i=1;i<ss.length;i++)if((ss[i].start-ss[i-1].start)/864e5>=14)gap.push([sDate(ss[i]),1]);
+  const an=S.meta.find(x=>x.id==='anamnese');
+  return [
+    {id:'treinos',cat:'constancia',n:'Treinos',d:'Atividades concluídas, de qualquer tipo.',u:'treinos',t:[10,50,100],ev:ss.map(x=>[sDate(x),1])},
+    {id:'semanas',cat:'constancia',n:'Semana cumprida',d:'Semanas em que você fez todos os treinos planejados.',u:'semanas',t:[1,4,12],ev:weeks},
+    {id:'checkin',cat:'constancia',n:'Check-ins',d:'Check-ins do dia registrados.',u:'check-ins',t:[7,30,100],ev:S.checkins.map(c=>[c.date||c.id,1])},
+    {id:'recordes',cat:'forca',n:'Recordes',d:'Vezes em que você levantou mais do que já tinha levantado num exercício.',u:'recordes',t:[1,10,30],ev:str.map(x=>[sDate(x),prsOf(x).length]).filter(e=>e[1])},
+    {id:'volume',cat:'forca',n:'Toneladas',d:'Peso total movimentado (carga × repetições).',u:'kg',t:[10000,50000,150000],ev:str.map(x=>[sDate(x),vol(x)])},
+    {id:'km',cat:'corrida',n:'Quilômetros',d:'Distância somada de todas as corridas.',u:'km',t:[10,50,150],ev:rn.map(x=>[sDate(x),num(x.dist)])},
+    {id:'longa',cat:'corrida',n:'Distância',d:'Sua corrida mais longa.',u:'km',t:[3,5,10],max:1,ev:rn.map(x=>[sDate(x),num(x.dist)])},
+    {id:'peso',cat:'corpo',n:'Medidas',d:'Registros de peso e medidas.',u:'registros',t:[4,12,30],ev:S.body.map(b=>[b.date,1])},
+    {id:'fotos',cat:'corpo',n:'Linha do tempo',d:'Meses com as três fotos de evolução.',u:'meses',t:[1,3,6],ev:Object.entries(pm).filter(([,v])=>v.size>=3).map(([m])=>[m+'-28',1])},
+    {id:'primeiro',cat:'jornada',n:'Primeiro passo',d:'Seu primeiro treino registrado.',u:'',t:[1],ev:ss.slice(0,1).map(x=>[sDate(x),1])},
+    {id:'anamnese',cat:'jornada',n:'Ponto de partida',d:'Anamnese concluída.',u:'',t:[1],ev:an&&an.done?[[an.date||today(),1]]:[]},
+    {id:'metas',cat:'jornada',n:'Metas',d:'Metas concluídas.',u:'metas',t:[1,3,5],ev:S.goals.filter(g=>g.done).map(g=>[g.doneAt||today(),1])},
+    {id:'retorno',cat:'jornada',n:'De volta',d:'Voltou a treinar depois de 2 semanas ou mais de pausa.',u:'',t:[1],ev:gap.slice(0,1)}];
+}
+function medals(){return medalDefs().map(m=>{const ev=[...m.ev].sort((a,b)=>a[0]<b[0]?-1:1);let v=0;const dates=m.t.map(()=>null);
+  ev.forEach(([d,x])=>{v=m.max?Math.max(v,x):v+x;m.t.forEach((th,i)=>{if(!dates[i]&&v>=th)dates[i]=d})});
+  const lvl=dates.filter(Boolean).length;return {...m,v,lvl,dates,next:m.t[lvl]}})}
+const fmtMv=(m,v)=>m.u==='kg'?Math.round(v).toLocaleString('pt-BR'):m.u==='km'?nf(v,1):Math.round(v);
+function medalSVG(m,size=64){const lv=m.lvl,col=lv?TIER[Math.min(lv,3)-1][1]:'#3A3D44',cat=MEDAL_CATS.find(c=>c[0]===m.cat);
+  return `<span class="mdl ${lv?'on':''}" style="--mc:${col};width:${size}px;height:${size}px"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 2h10l4 14H24zM34 2h10l-4 14H30z" fill="${lv?col:'#2A2C31'}" opacity="${lv?.55:1}"/><circle cx="32" cy="38" r="22" fill="${lv?col:'#24262B'}"/><circle cx="32" cy="38" r="17" fill="none" stroke="${lv?'rgba(0,0,0,.25)':'#33363C'}" stroke-width="2"/></svg><span class="mdi">${ic(cat[2])}</span>${m.t.length>1&&lv?`<span class="mdt">${'★'.repeat(lv)}</span>`:''}</span>`}
+function medalCard(){const M=medals(),got=M.filter(m=>m.lvl).length,lv=M.reduce((a,m)=>a+m.lvl,0),tot=M.reduce((a,m)=>a+m.t.length,0);
+  return `<div class="card" data-sub="${got} de ${M.length} medalhas · ${lv} de ${tot} níveis"><h2>Conquistas</h2>
+    <div class="mhero"><div><b class="num">${got}</b><span>medalhas</span></div><div><b class="num">${lv}</b><span>de ${tot} níveis</span></div><div><b class="num">${M.filter(m=>m.lvl>=3||(m.t.length===1&&m.lvl)).length}</b><span>completas</span></div></div>
+    ${MEDAL_CATS.map(([k,n])=>{const ms=M.filter(m=>m.cat===k);return `<p class="sgl">${n}</p><div class="mgrid">${ms.map(m=>{const pct=m.next?Math.min(100,m.v/m.next*100):100;
+      return `<button class="mcell" data-a="medal" data-id="${m.id}">${medalSVG(m)}<b>${esc(m.n)}</b><small>${m.lvl?(m.t.length>1?TIER[m.lvl-1][0]:'Conquistada'):'Bloqueada'}</small>${m.next?`<span class="prog"><i style="width:${pct}%"></i></span><small class="mp">${fmtMv(m,m.v)} de ${fmtMv(m,m.next)}${m.u&&m.u!=='kg'&&m.u!=='km'?'':' '+(m.u||'')}</small>`:''}</button>`}).join('')}</div>`}).join('')}</div>`}
+function sheetMedal(id){const m=medals().find(x=>x.id===id);if(!m)return;
+  openSheet(`<div class="mdet">${medalSVG(m,120)}<h2>${esc(m.n)}</h2><p class="mut">${esc(m.d)}</p>
+    <div class="mtiers">${m.t.map((th,i)=>`<div class="${m.dates[i]?'ok':''}"><span class="mtd" style="background:${m.dates[i]?(m.t.length>1?TIER[i][1]:TIER[2][1]):'var(--s2)'}"></span><span class="sp"><b>${m.t.length>1?TIER[i][0]:'Conquista'}</b><small>${m.u?fmtMv(m,th)+' '+m.u:esc(m.d)}</small></span><small class="mut">${m.dates[i]?esc(fDate(m.dates[i],{day:'numeric',month:'short',year:'numeric'})):m.u?fmtMv(m,Math.max(0,th-m.v))+' para chegar':'—'}</small></div>`).join('')}</div>
+    ${m.u?`<p class="mut small" style="text-align:center;margin-top:12px">Agora: ${fmtMv(m,m.v)} ${m.u}${m.max?' (melhor marca)':''}</p>`:''}</div>`)}
+/* Comemoração quando um nível novo é alcançado (só depois do primeiro uso, para não comemorar o histórico inteiro de uma vez) */
+function medalCheck(){if(active||run||ui.view)return;const M=medals(),keys=M.flatMap(m=>m.dates.map((d,i)=>d?m.id+':'+i:null).filter(Boolean));
+  const seen=LS.get('medals.seen',null);if(!seen){LS.set('medals.seen',keys);return}
+  const nw=keys.filter(k=>!seen.includes(k));LS.set('medals.seen',[...new Set([...seen,...keys])]);if(!nw.length||nw.length>2)return; /* muitas de uma vez = histórico chegando pela sincronização ou backup: não comemora */
+  const [id,i]=nw[nw.length-1].split(':'),m=M.find(x=>x.id===id);celebrate(m,+i)}
+function celebrate(m,i){const el=document.createElement('div');el.className='cele';el.dataset.a='celeClose';el.setAttribute('role','dialog');
+  const conf=[...Array(28)].map((_,k)=>`<i style="--x:${(Math.random()*2-1)*46}vw;--d:${.9+Math.random()*.9}s;--r:${Math.random()*720-360}deg;--c:${['#C4FF39','#54ACFF','#B79BFF','#FFCB45','#fff'][k%5]};left:${50+(Math.random()*20-10)}%"></i>`).join('');
+  el.innerHTML=`<div class="conf">${conf}</div><div class="cin"><div class="cspin">${medalSVG({...m,lvl:i+1},140)}</div><p class="eb2">Nova conquista</p><h2>${esc(m.n)}${m.t.length>1?' · '+TIER[i][0]:''}</h2><p class="mut">${esc(m.d)}</p><button class="btn-pri btn-big" data-a="celeClose">Continuar</button></div>`;
+  document.body.appendChild(el);beep(2,990);vib([40,60,40])}
 function achievements(){
   const n=S.sessions.length,ss=S.sessions,anyPR=ss.some(s=>typ(s)==='strength'&&prsOf(s).length),st=weekStreak();
   const fiveK=ss.some(s=>typ(s)==='run'&&num(s.dist)>=5);
@@ -1515,7 +1590,7 @@ const PP_GROUPS=[['Meu treino',[['Anamnese e treinador','heart'],['@program','li
 function perfilLists(){
   const wrap=$('#root .wrap');if(!wrap)return;const cards={};
   $$('#root .wrap > .card').forEach(c=>{const h=c.firstElementChild;if(h&&h.tagName==='H2')cards[h.textContent.trim()]=c});
-  const sub=(k,c)=>{if(k==='Conquistas'){const n=c.querySelectorAll('.ach .on').length,t=c.querySelectorAll('.ach>div').length;return n+' de '+t+' desbloqueadas'}
+  const sub=(k,c)=>{if(c.dataset.sub)return c.dataset.sub;if(k==='Conquistas'){const n=c.querySelectorAll('.ach .on').length,t=c.querySelectorAll('.ach>div').length;return n+' de '+t+' desbloqueadas'}
     if(k==='Preferências'){const b=c.querySelector('b');return b?b.textContent:''}const m=c.querySelector(':scope > p.mut');return m?m.textContent.trim():''};
   if(ui.pp){
     if(ui.pp==='xp'){wrap.innerHTML=ppHead('Como funciona o XP')+xpPage();return}
@@ -1547,7 +1622,7 @@ function vPerfil(){
     <button class="lvl" data-a="pp" data-k="xp"><span class="lvn">${X.lvl}</span><span class="sp"><b>Nível ${X.lvl} · ${X.name}</b><span class="prog"><i style="width:${X.pct}%"></i></span><small>${X.next?(X.next[0]-X.total).toLocaleString('pt-BR')+' XP para '+X.next[1]:'Nível máximo'}${X.week?' · <em>+'+X.week+' XP esta semana</em>':''}</small></span>${ic('chevR','class="oc"')}</button>
     <div class="card"><div class="row"><h2 class="sp">Metas</h2><button class="btn-pri sm" data-a="goalNew">+ Meta</button></div>
       ${goals.length?goals.map(goalRow).join(''):'<p class="mut" style="margin-top:8px">Nenhuma meta ativa. Metas mostram quanto falta e se atualizam com seus registros.</p>'}</div>
-    <div class="card"><h2>Conquistas</h2><div class="ach" style="margin-top:12px">${ach.map(([n,on])=>`<div class="${on?'on':''}"><div class="md">${ic(on?'trophy':'target')}</div>${n}</div>`).join('')}</div></div>
+    ${medalCard()}
     <div class="card"><h2>Preferências</h2>
       <div class="row" style="margin-top:12px"><div class="sp"><b>Modo ${p.mode==='adv'?'avançado':'simples'}</b><p class="mut small">${p.mode==='adv'?'Mostra RIR, 1RM estimado e métricas técnicas.':'Só o essencial: carga, reps e descanso.'}</p></div><button data-a="toggleMode">${p.mode==='adv'?'Usar simples':'Usar avançado'}</button></div>
       <button class="opt" data-a="glossary"><span class="bd" style="background:var(--s1)">${ic('help')}</span><span class="sp"><b>O que é RIR, RPE, pace…</b><small>Glossário rápido</small></span></button></div>
@@ -2009,6 +2084,7 @@ const A={
   goPhotos:()=>{closeSheet();ui.tab='evolucao';ui.view=null;render();setTimeout(()=>document.querySelector('[data-a=photoAdd],[data-a=photoView]')?.closest('.card')?.scrollIntoView({behavior:'smooth',block:'start'}),60)},
   goalSave:()=>{const n=$('#g-name').value.trim();if(!n){toast('Dê um nome à meta');return}const cat=$('#g-cat').value,isP=cat==='corrida',cv=v=>isP?parseT(v)/60:num(v);
     put('goals',{id:uid(),name:n,cat,unit:isP?'min/km':$('#g-unit').value.trim()||(cat==='peso'?'kg':''),start:$('#g-start').value.trim()?cv($('#g-start').value):'',cur:'',target:cv($('#g-target').value),deadline:$('#g-dl').value,created:today(),hist:[]});closeSheet();render()},
+  medal:b=>sheetMedal(b.dataset.id),celeClose:()=>{$('.cele')?.remove()},
   pp:b=>{const k=b.dataset.k;if(k==='program'){ui.tab='treinos';ui.tsub='programa';ui.pp=null;render();scrollTo(0,0);return}if(k==='edit'){A.editProfile();return}ui.pp=k;render();scrollTo(0,0)},ppBack:()=>{ui.pp=null;render();scrollTo(0,0)},
   goalOpen:b=>{const g=S.goals.find(x=>x.id===b.dataset.id);if(g)openSheet(goalCard(g))},
   goalUpd:b=>{const g=S.goals.find(x=>x.id===b.dataset.id),raw=$('#gv-'+g.id).value.trim();if(!raw)return;const v=g.unit==='min/km'?parseT(raw)/60:num(raw);
