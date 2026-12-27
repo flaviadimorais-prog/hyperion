@@ -437,6 +437,24 @@ button.wmin,.rhd button.wmin,.whr button.wmin{display:grid;place-items:center;pa
 
 button.rnd,.srow button.rnd,.irow button.rnd{display:grid;place-items:center;padding:0;line-height:0;font-size:0;min-width:0}
 button.rnd svg{width:22px;height:22px;margin:0;display:block;color:var(--ink)}button.rnd.sm svg{width:18px;height:18px}
+
+/* ===== v3 — menu Iniciar e formulários ===== */
+.sgl{color:var(--mut);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 0}
+.opt .oc{width:18px;height:18px;color:var(--mut);margin-left:auto}
+.today-opt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;background:linear-gradient(135deg,rgba(196,255,57,.16),rgba(196,255,57,.04));border:1px solid rgba(196,255,57,.35);border-radius:20px;padding:16px 70px 16px 16px;margin-top:12px}
+.today-opt.run{background:linear-gradient(135deg,rgba(84,172,255,.18),rgba(84,172,255,.04));border-color:rgba(84,172,255,.45)}.today-opt.run .eb2{color:var(--run)}
+.today-opt b{font:700 22px/1.15 var(--fd)}.today-opt small{color:var(--mut);font-size:13px}
+.tgo{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--pri);color:var(--priInk);display:grid;place-items:center}.today-opt.run .tgo{background:var(--run);color:#06121f}
+.tgo svg{width:20px;height:20px;fill:currentColor}
+.tile2{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border-radius:18px;background:var(--s2);text-align:left;min-height:104px}.tile2 svg{width:24px;height:24px;color:var(--run);margin-bottom:6px}.tile2 b{font-size:16px}.tile2 small{color:var(--mut);font-size:12px}
+.grid2>.tile2{white-space:normal}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{min-height:38px;padding:0 14px;border-radius:19px;background:var(--s2);font-size:14px;font-weight:600;color:var(--mut)}
+.chips button[aria-pressed=true]{background:var(--pri);color:var(--priInk)}
+.bigin{font-size:22px!important;font-weight:700}
+.opt2{color:var(--mut);font-weight:400;font-size:12px}
+.scl{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-top:4px}
+.cires{margin-top:12px}.cires .tip{margin-top:6px}
+.sfoot{position:sticky;bottom:calc(-1 * (24px + env(safe-area-inset-bottom)));margin:18px -18px calc(-1 * (24px + env(safe-area-inset-bottom)));padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),var(--s1) 18px);z-index:2;display:flex;flex-direction:column;align-items:stretch}
 /* ===== fotos de evolução ===== */
 .pmonth{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -1611,17 +1629,24 @@ function openSheet(html){const sh=$('#sheet');sh.innerHTML='<div class="shd"><di
   if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>sh.querySelector('input,button:not(.grab)')?.focus({preventScroll:true}),260)}
 function closeSheet(){const sh=$('#sheet');sh.style.transform='';sh.style.transition='';sh.classList.remove('on');$('#scrim').classList.remove('on');unlockBg()}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-const scaleH=(id,l,n=5,v='')=>`<label>${l}</label><div class="scale ${n===10?'scale10':''}" data-scale="${id}">${[...Array(n)].map((_,i)=>`<button type="button" aria-pressed="${+v===i+1}" data-a="pick" data-v="${i+1}">${i+1}</button>`).join('')}</div>`;
+const scaleH=(id,l,n=5,v='',lo='',hi='')=>`<label>${l}</label><div class="scale ${n===10?'scale10':''}" data-scale="${id}">${[...Array(n)].map((_,i)=>`<button type="button" aria-pressed="${+v===i+1}" data-a="pick" data-v="${i+1}">${i+1}</button>`).join('')}</div>${lo?`<div class="scl"><span>${lo}</span><span>${hi}</span></div>`:''}`;
+const chips=(id,opts,v)=>`<input type="hidden" id="${id}" value="${esc(v)}"><div class="chips" data-chips="${id}">${opts.map(([k,l])=>`<button type="button" aria-pressed="${k===v}" data-a="chip" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>`;
+const sfoot=(a,l,extra='')=>`<div class="sfoot"><button class="btn-pri btn-big" data-a="${a}">${l}</button>${extra}</div>`;
 const scaleVal=id=>$(`[data-scale="${id}"] [aria-pressed=true]`)?.dataset.v||'';
 function sheetStart(){
-  const t=planRoutine(planFor(today()));
+  const t=planRoutine(planFor(today())),tr=t?curR(t,progWeek()):null,o=(a,ic_,col,b,sm,extra='')=>`<button class="opt" data-a="${a}" ${extra}><span class="bd" style="background:var(--s1);color:${col}">${ic(ic_)}</span><span class="sp"><b>${b}</b><small>${sm}</small></span>${ic('chevR','class="oc"')}</button>`;
   openSheet(`<h2>Iniciar</h2>
-    ${t?`<button class="opt" data-a="startR" data-id="${t.id}"><span class="bd" style="background:var(--pri);color:var(--priInk)">${ic('play')}</span><span class="sp"><b>${esc(t.name)}</b><small>Treino planejado de hoje</small></span></button>`:''}
-    <button class="opt" data-a="pickRoutine"><span class="bd" style="background:var(--s1);color:var(--priText)">${ic('dumb')}</span><span class="sp"><b>Musculação</b><small>Escolher rotina ou treino livre</small></span></button>
-    <button class="opt" data-a="runPick"><span class="bd" style="background:var(--s1);color:var(--run)">${ic('run')}</span><span class="sp"><b>Corrida</b><small>Cronômetro, esteira ou intervalado</small></span></button>
-    <button class="opt" data-a="runLog"><span class="bd" style="background:var(--s1);color:var(--run)">${ic('clock')}</span><span class="sp"><b>Registrar corrida feita</b><small>Distância e tempo de outro app ou relógio</small></span></button>
-    <button class="opt" data-a="cardioLog"><span class="bd" style="background:var(--s1);color:var(--rec)">${ic('heart')}</span><span class="sp"><b>Cardio e outras</b><small>Bike, elíptico, escada, pilates, mobilidade…</small></span></button>
-    <button class="opt" data-a="bodyLog"><span class="bd" style="background:var(--s1)">${ic('scale')}</span><span class="sp"><b>Peso e medidas</b><small>Registrar hoje</small></span></button>`);
+    ${tr?`<button class="today-opt ${isRun(tr)?'run':''}" data-a="startR" data-id="${t.id}"><span class="eb2">Treino de hoje · ${isRun(tr)?'Corrida':'Musculação'}</span><b>${esc(tr.name)}</b>
+      <small>${estMin(tr)} min · ${isRun(tr)?tr.steps.length+' blocos':tr.ex.length+' exercícios'}</small><span class="tgo">${ic('play')}</span></button>`:''}
+    <p class="sgl">Começar agora</p>
+    ${o('pickRoutine','dumb','var(--pri)','Musculação','Escolher rotina ou treino livre')}
+    ${o('runPick','run','var(--run)','Corrida','Rua, esteira ou seus treinos por blocos')}
+    <p class="sgl">Registrar o que já fiz</p>
+    ${o('runLog','clock','var(--run)','Corrida feita','Distância e tempo do relógio ou de outro app')}
+    ${o('cardioLog','heart','var(--rec)','Cardio e outras','Bike, elíptico, escada, pilates, mobilidade…')}
+    ${o('bodyLog','scale','var(--ink)','Peso e medidas','Registrar hoje')}
+    ${o('checkin','pulse','var(--rec)','Check-in do dia','Sono, energia e dor · 15 s')}
+    ${PHOTO.avail?o('goPhotos','spark','var(--ink)','Fotos do mês','Frente, perfil e costas'):''}`);
 }
 function sheetPick(){
   const rs=activeRoutines().filter(r=>!isRun(r));
@@ -1629,12 +1654,14 @@ function sheetPick(){
     <button class="opt" data-a="startFree"><span class="bd" style="background:var(--s1)">${ic('plus')}</span><span class="sp"><b>Treino livre</b><small>Adicione exercícios durante o treino</small></span></button>`);
 }
 function sheetRunPick(){
-  const rs=activeRoutines().filter(isRun);
+  const rs=activeRoutines().filter(isRun),t=planRoutine(planFor(today())),tr=t&&isRun(t)?curR(t,progWeek()):null;
+  const sp=r=>{const v=[...new Set(r.steps.map(x=>x.v).filter(Boolean))];return v.length?' · '+v.join(' / ')+' km/h':''};
   openSheet(`<h2>Corrida</h2>
-    <button class="opt" data-a="runFree" data-m="rua"><span class="bd" style="background:var(--s1);color:var(--run)">${ic('run')}</span><span class="sp"><b>Corrida livre ao ar livre</b><small>Cronômetro e voltas; distância informada no final</small></span></button>
-    <button class="opt" data-a="runFree" data-m="esteira"><span class="bd" style="background:var(--s1);color:var(--run)">${ic('bolt')}</span><span class="sp"><b>Esteira</b><small>Distância calculada pela velocidade que você informa</small></span></button>
-    ${rs.map(r=>`<button class="opt" data-a="startR" data-id="${r.id}"><span class="bd" style="background:var(--run);color:#06121f">${ic('play')}</span><span class="sp"><b>${esc(r.name)}</b><small>${r.steps.length} etapas · ${estMin(r)} min</small></span></button>`).join('')}
-    <button class="opt" data-a="newRun"><span class="bd" style="background:var(--s1)">${ic('plus')}</span><span class="sp"><b>Criar treino por etapas</b><small>Intervalado, progressivo, fartlek</small></span></button>`);
+    ${tr?`<button class="today-opt run" data-a="startR" data-id="${t.id}"><span class="eb2">Hoje${progWeek()?' · semana '+progWeek():''}</span><b>${esc(tr.name)}</b><small>${esc(tr.desc||'')}</small><small>${estMin(tr)} min · ${tr.steps.length} blocos${sp(tr)}</small><span class="tgo">${ic('play')}</span></button>`:''}
+    <p class="sgl">Livre</p>
+    <div class="grid2"><button class="tile2" data-a="runFree" data-m="rua">${ic('run')}<b>Rua</b><small>Cronômetro e voltas</small></button><button class="tile2" data-a="runFree" data-m="esteira">${ic('bolt')}<b>Esteira</b><small>Distância pela velocidade</small></button></div>
+    ${rs.filter(r=>r.id!==t?.id).length?`<p class="sgl">Seus treinos por blocos</p>${rs.filter(r=>r.id!==t?.id).map(r0=>{const r=curR(r0,progWeek());return `<button class="opt" data-a="startR" data-id="${r.id}"><span class="bd" style="background:var(--s1);color:var(--run)">${ic('play')}</span><span class="sp"><b>${esc(r.name)}</b><small>${r.steps.length} blocos · ${estMin(r)} min${sp(r)}</small></span>${ic('chevR','class="oc"')}</button>`}).join('')}`:''}
+    <button class="lnk" style="margin-top:14px" data-a="newRun">+ Criar treino por blocos</button>`);
 }
 function sheetRunLog(pre={}){
   const fr=pre.fromRun&&run,el=fr?runElapsed():0;let bk='';
@@ -1644,35 +1671,42 @@ function sheetRunLog(pre={}){
       <div class="rsg"><div><b class="num">${mmss(el)}</b><span>tempo</span></div><div><b class="num" style="color:var(--run)">${dd>0.01?nf(dd,2):'—'}</b><span>km</span></div>
       <div><b class="num">${dd>0.01?pace(el/dd):'—'}</b><span>pace médio</span></div><div><b class="num">${bk||(run.laps.length||'—')}</b><span>${bk?'blocos':'voltas'}</span></div></div></div>
       <h3 style="margin:18px 0 0">Confira e salve</h3>`:'<h2>Registrar corrida</h2>'}
-    <div class="grid2"><div><label for="rl-date">Data</label><input type="date" id="rl-date" value="${esc(pre.date||today())}"></div><div><label for="rl-mode">Tipo</label><select id="rl-mode">${[['rua','Ao ar livre'],['esteira','Esteira'],['caminhada','Caminhada']].map(([k,l])=>`<option value="${k}" ${pre.mode===k?'selected':''}>${l}</option>`).join('')}</select></div>
-    <div><label for="rl-dist">Distância (km)</label><input id="rl-dist" inputmode="decimal" value="${esc(pre.dist??'')}" placeholder="5,0"></div><div><label for="rl-time">Tempo (h:mm:ss ou mm:ss)</label><input id="rl-time" value="${esc(pre.time??'')}" placeholder="32:30"></div></div>
+    ${chips('rl-mode',[['rua','Ao ar livre'],['esteira','Esteira'],['caminhada','Caminhada']],pre.mode||'rua')}
+    <div class="grid2"><div><label for="rl-date">Data</label><input type="date" id="rl-date" value="${esc(pre.date||today())}"></div>
+    <div><label for="rl-dist">Distância (km)</label><input id="rl-dist" inputmode="decimal" value="${esc(pre.dist??'')}" placeholder="5,0"></div><div><label for="rl-time">Tempo</label><input id="rl-time" value="${esc(pre.time??'')}" placeholder="32:30"></div></div>
     <p class="mut small" id="rl-pace" style="margin-top:8px">${pre.mode==='esteira'&&pre.fromRun?'Distância estimada pela velocidade informada — ajuste se o painel da esteira mostrar outro valor.':pre.fromRun?'Informe a distância do seu relógio ou app.':''}</p>
     ${scaleH('rl-rpe','Esforço percebido (RPE 1–10)',10)}
     <label for="rl-note">Observações</label><input id="rl-note" placeholder="Como foi?">
     <details class="fmt cvx"><summary>Converter km/h em pace ›</summary><div class="row" style="margin-top:8px"><input id="cv-spd" inputmode="decimal" placeholder="km/h" style="flex:1"><span class="mut">=</span><span id="cv-out" class="num" style="font-size:20px">— /km</span></div></details>
-    <button class="btn-pri btn-big" style="margin-top:16px" data-a="runSave">Salvar corrida</button>${pre.fromRun?'<button style="width:100%;margin-top:10px" data-a="backRun">Voltar à corrida</button>':''}`);
+    ${sfoot('runSave','Salvar corrida',pre.fromRun?'<button class="lnk" style="margin-top:6px" data-a="backRun">Voltar à corrida</button>':'')}`);
   updPace();
 }
 function updPace(){const d=num($('#rl-dist')?.value),t=parseT($('#rl-time')?.value),e=$('#rl-pace');if(e&&d&&t)e.textContent=`Pace médio ${pace(t/d)}/km · ${nf(d/(t/3600))} km/h`}
 function sheetCardio(){
   const K=['Bicicleta','Elíptico','Escada','Remo','Caminhada inclinada','Natação','HIIT','Mobilidade','Alongamento','Pilates','Outra'];
-  openSheet(`<h2>Cardio e outras atividades</h2><label for="cd-kind">Modalidade</label><select id="cd-kind">${K.map(k=>`<option>${k}</option>`).join('')}</select>
-    <div class="grid2"><div><label for="cd-date">Data</label><input type="date" id="cd-date" value="${today()}"></div><div><label for="cd-min">Minutos</label><input id="cd-min" inputmode="numeric" placeholder="20"></div><div><label for="cd-dist">Distância km (opcional)</label><input id="cd-dist" inputmode="decimal"></div><div><label for="cd-incl">Inclinação/nível (opcional)</label><input id="cd-incl"></div></div>
-    ${scaleH('cd-rpe','Esforço percebido (1–10)',10)}<label for="cd-note">Observações</label><input id="cd-note">
-    <button class="btn-pri btn-big" style="margin-top:16px" data-a="cardioSave">Salvar</button>`);
+  openSheet(`<h2>Cardio e outras</h2>${chips('cd-kind',K.map(k=>[k,k]),'Bicicleta')}
+    <div class="grid2"><div><label for="cd-date">Data</label><input type="date" id="cd-date" value="${today()}"></div><div><label for="cd-min">Minutos</label><input id="cd-min" class="bigin" inputmode="numeric" placeholder="20"></div><div><label for="cd-dist">Distância km <span class="opt2">opcional</span></label><input id="cd-dist" inputmode="decimal"></div><div><label for="cd-incl">Inclinação/nível <span class="opt2">opcional</span></label><input id="cd-incl"></div></div>
+    ${scaleH('cd-rpe','Esforço percebido',10,'','muito leve','máximo')}<label for="cd-note">Observações</label><input id="cd-note" placeholder="Como foi?">
+    ${sfoot('cardioSave','Salvar atividade')}`);
 }
 function sheetBody(){
-  openSheet(`<h2>Peso e medidas</h2><div class="grid2"><div><label for="b-date">Data</label><input type="date" id="b-date" value="${today()}"></div><div><label for="b-weight">Peso (kg)</label><input id="b-weight" inputmode="decimal" placeholder="${esc(curWeight()?nf(curWeight()):'')}"></div></div>
-    <details style="margin-top:12px"><summary class="mut">Medidas (opcional)</summary><div class="grid2">${[['waist','Cintura (cm)'],['abd','Abdômen (cm)'],['hip','Quadril (cm)'],['armR','Braço D (cm)'],['armL','Braço E (cm)'],['thighR','Coxa D (cm)'],['thighL','Coxa E (cm)'],['calf','Panturrilha (cm)'],['fat','% gordura (se medido)'],['muscle','Massa muscular kg (se medida)']].map(([k,l])=>`<div><label for="b-${k}">${l}</label><input id="b-${k}" inputmode="decimal"></div>`).join('')}</div></details>
+  openSheet(`<h2>Peso e medidas</h2><div class="grid2"><div><label for="b-date">Data</label><input type="date" id="b-date" value="${today()}"></div><div><label for="b-weight">Peso (kg)</label><input id="b-weight" class="bigin" inputmode="decimal" placeholder="${esc(curWeight()?nf(curWeight()):'')}"></div></div>
+    <details class="fmt" style="margin-top:12px"><summary>Medidas (opcional) ›</summary><div class="grid2">${[['waist','Cintura (cm)'],['abd','Abdômen (cm)'],['hip','Quadril (cm)'],['armR','Braço D (cm)'],['armL','Braço E (cm)'],['thighR','Coxa D (cm)'],['thighL','Coxa E (cm)'],['calf','Panturrilha (cm)'],['fat','% gordura (se medido)'],['muscle','Massa muscular kg (se medida)']].map(([k,l])=>`<div><label for="b-${k}">${l}</label><input id="b-${k}" inputmode="decimal"></div>`).join('')}</div></details>
     <label for="b-note">Observação</label><input id="b-note"><p class="mut small" style="margin-top:8px">O app nunca estima % de gordura a partir do peso.</p>
-    <button class="btn-pri btn-big" style="margin-top:16px" data-a="bodySave">Salvar</button>`);
+    ${sfoot('bodySave','Salvar')}`);
 }
 function sheetCheckin(){
   const c=S.checkins.find(x=>x.id===today())||{};
-  openSheet(`<h2>Check-in de hoje</h2><label for="ci-sleep">Horas de sono</label><input id="ci-sleep" inputmode="decimal" value="${esc(c.sleepH||'')}" placeholder="7,5">
-    ${scaleH('ci-sq','Qualidade do sono',5,c.sleepQ)}${scaleH('ci-en','Energia',5,c.energy)}${scaleH('ci-st','Estresse',5,c.stress)}${scaleH('ci-so','Dor muscular',5,c.soreness)}${scaleH('ci-mo','Motivação',5,c.motivation)}${scaleH('ci-jo','Dor articular',5,c.joint)}
-    <label for="ci-note">Observações</label><input id="ci-note" value="${esc(c.note||'')}"><button class="btn-pri btn-big" style="margin-top:16px" data-a="checkinSave">Salvar check-in</button>`);
+  openSheet(`<h2>Como você está hoje?</h2><p class="mut small">Leva 15 segundos e ajusta as sugestões do dia.</p>
+    <label for="ci-sleep">Horas de sono</label><input id="ci-sleep" class="bigin" inputmode="decimal" value="${esc(c.sleepH||'')}" placeholder="7,5">
+    ${scaleH('ci-sq','Qualidade do sono',5,c.sleepQ,'ruim','ótima')}${scaleH('ci-en','Energia',5,c.energy,'baixa','alta')}${scaleH('ci-st','Estresse',5,c.stress,'baixo','alto')}
+    ${scaleH('ci-so','Dor muscular',5,c.soreness,'nenhuma','muita')}${scaleH('ci-mo','Motivação',5,c.motivation,'baixa','alta')}${scaleH('ci-jo','Dor nas articulações',5,c.joint,'nenhuma','muita')}
+    <div id="ci-res" class="cires"></div>
+    <label for="ci-note">Observações</label><input id="ci-note" value="${esc(c.note||'')}" placeholder="opcional">
+    ${sfoot('checkinSave','Salvar check-in')}`);ciPreview();
 }
+function ciPreview(){const e=$('#ci-res');if(!e)return;const c={sleepH:num($('#ci-sleep')?.value)||'',sleepQ:scaleVal('ci-sq'),energy:scaleVal('ci-en'),stress:scaleVal('ci-st'),soreness:scaleVal('ci-so'),motivation:scaleVal('ci-mo'),joint:scaleVal('ci-jo')};
+  if(!Object.values(c).some(v=>v!==''&&v!=null&&v!==0)){e.innerHTML='';return}e.innerHTML=checkTips(c).map(x=>`<div class="tip ${x.w?'w':''}">${esc(x.t)}</div>`).join('')}
 function sheetGoal(){
   openSheet(`<h2>Nova meta</h2><label for="g-name">Nome</label><input id="g-name" placeholder="Ex.: Fazer 10 flexões">
     <label for="g-cat">Categoria</label><select id="g-cat">${[['forca','Força'],['corrida','Corrida (pace)'],['freq','Frequência'],['peso','Peso corporal'],['outro','Outra']].map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>
@@ -1839,7 +1873,9 @@ const A={
     if(Object.keys(o).length<=3&&!o.note){toast('Preencha ao menos um campo');return}put('body',o);closeSheet();render();toast('Registro salvo')},
   delBody:b=>{if(b.dataset.c){del('body',b.dataset.id);render()}else{b.dataset.c=1;b.textContent='Apagar?'}},
   checkinSave:()=>{put('checkins',{id:today(),date:today(),sleepH:num($('#ci-sleep').value)||'',sleepQ:scaleVal('ci-sq'),energy:scaleVal('ci-en'),stress:scaleVal('ci-st'),soreness:scaleVal('ci-so'),motivation:scaleVal('ci-mo'),joint:scaleVal('ci-jo'),note:$('#ci-note').value.trim()});closeSheet();render()},
-  pick:b=>{b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))},
+  pick:b=>{b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ciPreview()},
+  chip:b=>{const w=b.closest('[data-chips]');w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#'+w.dataset.chips).value=b.dataset.v},
+  goPhotos:()=>{closeSheet();ui.tab='evolucao';ui.view=null;render();setTimeout(()=>document.querySelector('[data-a=photoAdd],[data-a=photoView]')?.closest('.card')?.scrollIntoView({behavior:'smooth',block:'start'}),60)},
   goalSave:()=>{const n=$('#g-name').value.trim();if(!n){toast('Dê um nome à meta');return}const cat=$('#g-cat').value,isP=cat==='corrida',cv=v=>isP?parseT(v)/60:num(v);
     put('goals',{id:uid(),name:n,cat,unit:isP?'min/km':$('#g-unit').value.trim()||(cat==='peso'?'kg':''),start:$('#g-start').value.trim()?cv($('#g-start').value):'',cur:'',target:cv($('#g-target').value),deadline:$('#g-dl').value,created:today(),hist:[]});closeSheet();render()},
   goalUpd:b=>{const g=S.goals.find(x=>x.id===b.dataset.id),raw=$('#gv-'+g.id).value.trim();if(!raw)return;const v=g.unit==='min/km'?parseT(raw)/60:num(raw);
