@@ -780,7 +780,7 @@ const VB={Peito:'5 2 50 50',Ombros:'5 2 50 50','Bíceps':'4 6 52 52','Tríceps':
 
 /* Demonstração dos exercícios: animações leves (WebP animado, ~110 KB cada) em media/.
    Cada entrada reconhece o nome em português e o nome do Hevy. Exercício sem arquivo continua com o ícone do músculo. */
-const EXVID=[[/puxada frontal|lat pulldown/i,'media/puxada-frontal.webp']];
+const EXVID=[[/puxada frontal|lat pulldown/i,'media/puxada-frontal.webp'],[/^(?!.*(unilateral|single arm)).*(remada baixa|seated cable row|remada.*tri[âa]ngulo|v[ -]?grip)/i,'media/remada-baixa-triangulo.webp'],[/crucifixo inverso|reverse fly|rear delt/i,'media/crucifixo-inverso.webp']];
 const vidFor=n=>(EXVID.find(([re])=>re.test(n||''))||[])[1]||'';
 const exDemo=(n,cls='exv')=>{const v=vidFor(n);return v?`<button class="${cls}" data-a="demo" data-n="${esc(n)}" aria-label="Ver execução de ${esc(n)}"><img src="${v}" alt="" loading="lazy" decoding="async"></button>`:''};
 function sheetDemo(n){const v=vidFor(n);if(!v)return;const e=(active&&active.ex||[]).find(x=>x.n===n)||{};
